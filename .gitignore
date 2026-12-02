@@ -1,0 +1,36 @@
+# macOS metadata
+.DS_Store
+__MACOSX/
+
+# Xcode per-user state
+xcuserdata/
+*.xcuserstate
+*.xccheckout
+*.xcscmblueprint
+
+# Build products and caches
+DerivedData/
+build/
+.build/
+*.app
+*.ipa
+*.dSYM
+*.dSYM.zip
+*.xcarchive
+
+# Generated archives and temporary files
+*.zip
+*.tmp
+*.log
+
+# Swift Package Manager local state
+.swiftpm/xcode/package.xcworkspace/contents.xcworkspacedata
+.netrc
+
+# Local secrets/configuration (templates with .example are allowed)
+.env
+.env.*
+!.env.example
+Secrets.swift
+LocalConfig.swift
+

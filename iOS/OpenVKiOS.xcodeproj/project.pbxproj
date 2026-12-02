@@ -1,0 +1,448 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		00D5064AF0124E9CAB99B712 /* LoginView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16CB6CF41CAA4864BDAD0C8A /* LoginView.swift */; };
+		0DE453E2F5D34B5B9C54B0B5 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8AB150B549664C8B9E947CE3 /* SettingsView.swift */; };
+		42BD323A35354F6FA336FF4F /* ConversationsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A7BEA5317E3485CA969AF4D /* ConversationsView.swift */; };
+		4B436B5B9EC54468B93F2AC6 /* OpenVKModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74BA8CA18E8D48B9AFAF2322 /* OpenVKModels.swift */; };
+		56FA8D166B2D4B0BB306A007 /* OpenVKiOSApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E18A3172DEF4DE281C6ADA2 /* OpenVKiOSApp.swift */; };
+		58C849D692B143559840D66F /* ProfileView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D763C90787E6418AA5CC8475 /* ProfileView.swift */; };
+		5EFF0F18C7AD42B1B01FD737 /* KeychainStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 553824907D4444C1A2CA97AC /* KeychainStore.swift */; };
+		65BCBC0BE3044AC986A6A19F /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 5BCCA55A351844488AF96194 /* Assets.xcassets */; };
+		6B90159AD20243898812ED5D /* OpenVKClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD1AD3DD460D4D2FBA33CD93 /* OpenVKClient.swift */; };
+		89448BE86BA2435CAD48440C /* PeopleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57E8212FDA4D4A1995DD1EF1 /* PeopleView.swift */; };
+		90748EE1879744EFA26396F4 /* OpenVKError.swift in Sources */ = {isa = PBXBuildFile; fileRef = D37E2E2D47C9462E9BFB7C94 /* OpenVKError.swift */; };
+		9AFA4281DD4E4E25AFB5BA9E /* SessionStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F9AB6F6988443DCBA2005D6 /* SessionStore.swift */; };
+		ABCD00112233445566778899 /* AudioPlaybackManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABCD99887766554433221100 /* AudioPlaybackManager.swift */; };
+		ACD001122334455667788991 /* AudioCacheManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACD001122334455667788992 /* AudioCacheManager.swift */; };
+		ACD001122334455667788993 /* MediaLibraryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACD001122334455667788994 /* MediaLibraryView.swift */; };
+		ACD001122334455667789001 /* MediaPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACD001122334455667789002 /* MediaPicker.swift */; };
+		ACD001122334455667789003 /* CompatibilityModifiers.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACD001122334455667789004 /* CompatibilityModifiers.swift */; };
+		C1E19F50636F4FC5921038BE /* GroupsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2227A6E5F52C413CABF63FF4 /* GroupsView.swift */; };
+		D2BDEC05EDA148A5B4C80316 /* FeedView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A7CFC4F91534F2CA2A38993 /* FeedView.swift */; };
+		D38A6A46648D429A9440E55F /* ComposerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4EAAFEA94A94E018CB9A506 /* ComposerView.swift */; };
+		DB46D0CCEF644D678C291F2E /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BDC9F726AC304CE493098898 /* RootView.swift */; };
+		DDEEFF001122433445566778 /* ConnectivityMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6478899AABBCC /* ConnectivityMonitor.swift */; };
+		E7A098D75A88418488D2B397 /* MainShellView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0556D825B7041079D635C66 /* MainShellView.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		0A7CFC4F91534F2CA2A38993 /* FeedView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedView.swift; sourceTree = "<group>"; };
+		16CB6CF41CAA4864BDAD0C8A /* LoginView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginView.swift; sourceTree = "<group>"; };
+		1E18A3172DEF4DE281C6ADA2 /* OpenVKiOSApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenVKiOSApp.swift; sourceTree = "<group>"; };
+		2227A6E5F52C413CABF63FF4 /* GroupsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GroupsView.swift; sourceTree = "<group>"; };
+		553824907D4444C1A2CA97AC /* KeychainStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainStore.swift; sourceTree = "<group>"; };
+		57E8212FDA4D4A1995DD1EF1 /* PeopleView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PeopleView.swift; sourceTree = "<group>"; };
+		5BCCA55A351844488AF96194 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		74BA8CA18E8D48B9AFAF2322 /* OpenVKModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenVKModels.swift; sourceTree = "<group>"; };
+		7F9AB6F6988443DCBA2005D6 /* SessionStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionStore.swift; sourceTree = "<group>"; };
+		8A7BEA5317E3485CA969AF4D /* ConversationsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConversationsView.swift; sourceTree = "<group>"; };
+		8AB150B549664C8B9E947CE3 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F6478899AABBCC /* ConnectivityMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConnectivityMonitor.swift; sourceTree = "<group>"; };
+		A78F643EB65843138A045FD9 /* OpenVKiOS.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = OpenVKiOS.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A873AD7CD2C344DE8478B68C /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		ABCD99887766554433221100 /* AudioPlaybackManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioPlaybackManager.swift; sourceTree = "<group>"; };
+		ACD001122334455667788992 /* AudioCacheManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioCacheManager.swift; sourceTree = "<group>"; };
+		ACD001122334455667788994 /* MediaLibraryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaLibraryView.swift; sourceTree = "<group>"; };
+		ACD001122334455667789002 /* MediaPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaPicker.swift; sourceTree = "<group>"; };
+		ACD001122334455667789004 /* CompatibilityModifiers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompatibilityModifiers.swift; sourceTree = "<group>"; };
+		B4EAAFEA94A94E018CB9A506 /* ComposerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComposerView.swift; sourceTree = "<group>"; };
+		BDC9F726AC304CE493098898 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
+		D37E2E2D47C9462E9BFB7C94 /* OpenVKError.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenVKError.swift; sourceTree = "<group>"; };
+		D763C90787E6418AA5CC8475 /* ProfileView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileView.swift; sourceTree = "<group>"; };
+		E0556D825B7041079D635C66 /* MainShellView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainShellView.swift; sourceTree = "<group>"; };
+		FD1AD3DD460D4D2FBA33CD93 /* OpenVKClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenVKClient.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		ACE276E982BC47179C611EB3 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		12AF134B3347440C8139DC01 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				A1B2C3D4E5F6478899AABBCC /* ConnectivityMonitor.swift */,
+				ABCD99887766554433221100 /* AudioPlaybackManager.swift */,
+				ACD001122334455667788992 /* AudioCacheManager.swift */,
+				553824907D4444C1A2CA97AC /* KeychainStore.swift */,
+				1E18A3172DEF4DE281C6ADA2 /* OpenVKiOSApp.swift */,
+				7F9AB6F6988443DCBA2005D6 /* SessionStore.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		385C1793A63A4507A47AB4CA /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				5BCCA55A351844488AF96194 /* Assets.xcassets */,
+				A873AD7CD2C344DE8478B68C /* Info.plist */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		55B58E31E54A4A7F8B4500E8 /* OpenVKiOS */ = {
+			isa = PBXGroup;
+			children = (
+				12AF134B3347440C8139DC01 /* App */,
+				F1B630870B2C4A53B2F58F38 /* API */,
+				89182A1CF84A47F6A6B119DA /* Models */,
+				587D63E5A5BC46E9A7B98067 /* Views */,
+				385C1793A63A4507A47AB4CA /* Resources */,
+				79AF585C588A48589BD0797D /* Products */,
+			);
+			path = OpenVKiOS;
+			sourceTree = "<group>";
+		};
+		587D63E5A5BC46E9A7B98067 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				B4EAAFEA94A94E018CB9A506 /* ComposerView.swift */,
+				8A7BEA5317E3485CA969AF4D /* ConversationsView.swift */,
+				0A7CFC4F91534F2CA2A38993 /* FeedView.swift */,
+				2227A6E5F52C413CABF63FF4 /* GroupsView.swift */,
+				16CB6CF41CAA4864BDAD0C8A /* LoginView.swift */,
+				E0556D825B7041079D635C66 /* MainShellView.swift */,
+				ACD001122334455667788994 /* MediaLibraryView.swift */,
+				ACD001122334455667789002 /* MediaPicker.swift */,
+				ACD001122334455667789004 /* CompatibilityModifiers.swift */,
+				57E8212FDA4D4A1995DD1EF1 /* PeopleView.swift */,
+				D763C90787E6418AA5CC8475 /* ProfileView.swift */,
+				BDC9F726AC304CE493098898 /* RootView.swift */,
+				8AB150B549664C8B9E947CE3 /* SettingsView.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		79AF585C588A48589BD0797D /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				A78F643EB65843138A045FD9 /* OpenVKiOS.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		89182A1CF84A47F6A6B119DA /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				74BA8CA18E8D48B9AFAF2322 /* OpenVKModels.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		F1B630870B2C4A53B2F58F38 /* API */ = {
+			isa = PBXGroup;
+			children = (
+				FD1AD3DD460D4D2FBA33CD93 /* OpenVKClient.swift */,
+				D37E2E2D47C9462E9BFB7C94 /* OpenVKError.swift */,
+			);
+			path = API;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		9200A3FDBC4A45B5AC6AD9CD /* OpenVKiOS */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = CBD8D3420F1E466BB87A8F5E /* Build configuration list for PBXNativeTarget "OpenVKiOS" */;
+			buildPhases = (
+				C90A8FF5B08A4911A710C2DE /* Sources */,
+				ACE276E982BC47179C611EB3 /* Frameworks */,
+				2EEF5B4244C24BBDB71548F7 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = OpenVKiOS;
+			productName = OpenVKiOS;
+			productReference = A78F643EB65843138A045FD9 /* OpenVKiOS.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		6C8ECDD0FFB24E00A2AA4DA8 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1500;
+				LastUpgradeCheck = 1500;
+				TargetAttributes = {
+					9200A3FDBC4A45B5AC6AD9CD = {
+						CreatedOnToolsVersion = 15.0;
+					};
+				};
+			};
+			buildConfigurationList = ED7542F5832F4D6382E48D9F /* Build configuration list for PBXProject "OpenVKiOS" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = 55B58E31E54A4A7F8B4500E8 /* OpenVKiOS */;
+			productRefGroup = 79AF585C588A48589BD0797D /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				9200A3FDBC4A45B5AC6AD9CD /* OpenVKiOS */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		2EEF5B4244C24BBDB71548F7 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				65BCBC0BE3044AC986A6A19F /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		C90A8FF5B08A4911A710C2DE /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				6B90159AD20243898812ED5D /* OpenVKClient.swift in Sources */,
+				90748EE1879744EFA26396F4 /* OpenVKError.swift in Sources */,
+				5EFF0F18C7AD42B1B01FD737 /* KeychainStore.swift in Sources */,
+				56FA8D166B2D4B0BB306A007 /* OpenVKiOSApp.swift in Sources */,
+				9AFA4281DD4E4E25AFB5BA9E /* SessionStore.swift in Sources */,
+				4B436B5B9EC54468B93F2AC6 /* OpenVKModels.swift in Sources */,
+				D38A6A46648D429A9440E55F /* ComposerView.swift in Sources */,
+				42BD323A35354F6FA336FF4F /* ConversationsView.swift in Sources */,
+				D2BDEC05EDA148A5B4C80316 /* FeedView.swift in Sources */,
+				C1E19F50636F4FC5921038BE /* GroupsView.swift in Sources */,
+				00D5064AF0124E9CAB99B712 /* LoginView.swift in Sources */,
+				E7A098D75A88418488D2B397 /* MainShellView.swift in Sources */,
+				89448BE86BA2435CAD48440C /* PeopleView.swift in Sources */,
+				58C849D692B143559840D66F /* ProfileView.swift in Sources */,
+				DB46D0CCEF644D678C291F2E /* RootView.swift in Sources */,
+				0DE453E2F5D34B5B9C54B0B5 /* SettingsView.swift in Sources */,
+				DDEEFF001122433445566778 /* ConnectivityMonitor.swift in Sources */,
+				ABCD00112233445566778899 /* AudioPlaybackManager.swift in Sources */,
+				ACD001122334455667788991 /* AudioCacheManager.swift in Sources */,
+				ACD001122334455667788993 /* MediaLibraryView.swift in Sources */,
+				ACD001122334455667789001 /* MediaPicker.swift in Sources */,
+				ACD001122334455667789003 /* CompatibilityModifiers.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		107381B6827944AA8BB9D3E2 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_ASSET_PATHS = "";
+				DEVELOPMENT_TEAM = 9DPPG7HM7B;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = OpenVKiOS/Resources/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.5;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = org.openvk.ios;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		6AFA388E999F4708AA996187 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = YES;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = s;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.5;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = NO;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+			};
+			name = Release;
+		};
+		B6AB41CC055845F58A5EEED5 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_ASSET_PATHS = "";
+				DEVELOPMENT_TEAM = 9DPPG7HM7B;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = OpenVKiOS/Resources/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.5;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = org.openvk.ios;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		D5604B7CD64D4BC8885901C9 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.5;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		CBD8D3420F1E466BB87A8F5E /* Build configuration list for PBXNativeTarget "OpenVKiOS" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				107381B6827944AA8BB9D3E2 /* Debug */,
+				B6AB41CC055845F58A5EEED5 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		ED7542F5832F4D6382E48D9F /* Build configuration list for PBXProject "OpenVKiOS" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				D5604B7CD64D4BC8885901C9 /* Debug */,
+				6AFA388E999F4708AA996187 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 6C8ECDD0FFB24E00A2AA4DA8 /* Project object */;
+}

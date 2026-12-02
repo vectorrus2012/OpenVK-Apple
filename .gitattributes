@@ -1,0 +1,13 @@
+* text=auto
+
+*.swift text eol=lf
+*.md text eol=lf
+*.plist text eol=lf
+*.pbxproj text eol=lf
+*.xcscheme text eol=lf
+*.xcworkspacedata text eol=lf
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.pdf binary
