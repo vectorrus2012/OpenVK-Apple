@@ -8,7 +8,6 @@
 
 /* Begin PBXBuildFile section */
 		00D5064AF0124E9CAB99B712 /* LoginView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16CB6CF41CAA4864BDAD0C8A /* LoginView.swift */; };
-		A7A7A7A70000000000000001 /* AVKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A7A7A7A70000000000000002 /* AVKit.framework */; };
 		0DE453E2F5D34B5B9C54B0B5 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8AB150B549664C8B9E947CE3 /* SettingsView.swift */; };
 		42BD323A35354F6FA336FF4F /* ConversationsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A7BEA5317E3485CA969AF4D /* ConversationsView.swift */; };
 		4B436B5B9EC54468B93F2AC6 /* OpenVKModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74BA8CA18E8D48B9AFAF2322 /* OpenVKModels.swift */; };
@@ -20,6 +19,7 @@
 		89448BE86BA2435CAD48440C /* PeopleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57E8212FDA4D4A1995DD1EF1 /* PeopleView.swift */; };
 		90748EE1879744EFA26396F4 /* OpenVKError.swift in Sources */ = {isa = PBXBuildFile; fileRef = D37E2E2D47C9462E9BFB7C94 /* OpenVKError.swift */; };
 		9AFA4281DD4E4E25AFB5BA9E /* SessionStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F9AB6F6988443DCBA2005D6 /* SessionStore.swift */; };
+		A7A7A7A70000000000000001 /* AVKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A7A7A7A70000000000000002 /* AVKit.framework */; };
 		ABCD00112233445566778899 /* AudioPlaybackManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABCD99887766554433221100 /* AudioPlaybackManager.swift */; };
 		ACD001122334455667788991 /* AudioCacheManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACD001122334455667788992 /* AudioCacheManager.swift */; };
 		ACD001122334455667788993 /* MediaLibraryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACD001122334455667788994 /* MediaLibraryView.swift */; };
@@ -35,7 +35,6 @@
 
 /* Begin PBXFileReference section */
 		0A7CFC4F91534F2CA2A38993 /* FeedView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedView.swift; sourceTree = "<group>"; };
-		A7A7A7A70000000000000002 /* AVKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AVKit.framework; path = System/Library/Frameworks/AVKit.framework; sourceTree = SDKROOT; };
 		16CB6CF41CAA4864BDAD0C8A /* LoginView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginView.swift; sourceTree = "<group>"; };
 		1E18A3172DEF4DE281C6ADA2 /* OpenVKmacOSApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenVKmacOSApp.swift; sourceTree = "<group>"; };
 		2227A6E5F52C413CABF63FF4 /* GroupsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GroupsView.swift; sourceTree = "<group>"; };
@@ -48,6 +47,7 @@
 		8AB150B549664C8B9E947CE3 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		A1B2C3D4E5F6478899AABBCC /* ConnectivityMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConnectivityMonitor.swift; sourceTree = "<group>"; };
 		A78F643EB65843138A045FD9 /* OpenVK.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = OpenVK.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A7A7A7A70000000000000002 /* AVKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AVKit.framework; path = System/Library/Frameworks/AVKit.framework; sourceTree = SDKROOT; };
 		A873AD7CD2C344DE8478B68C /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		ABCD99887766554433221100 /* AudioPlaybackManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioPlaybackManager.swift; sourceTree = "<group>"; };
 		ACD001122334455667788992 /* AudioCacheManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioCacheManager.swift; sourceTree = "<group>"; };
@@ -110,14 +110,6 @@
 			path = OpenVKmacOS;
 			sourceTree = "<group>";
 		};
-		A7A7A7A70000000000000003 /* Frameworks */ = {
-			isa = PBXGroup;
-			children = (
-				A7A7A7A70000000000000002 /* AVKit.framework */,
-			);
-			name = Frameworks;
-			sourceTree = "<group>";
-		};
 		587D63E5A5BC46E9A7B98067 /* Views */ = {
 			isa = PBXGroup;
 			children = (
@@ -152,6 +144,14 @@
 				74BA8CA18E8D48B9AFAF2322 /* OpenVKModels.swift */,
 			);
 			path = Models;
+			sourceTree = "<group>";
+		};
+		A7A7A7A70000000000000003 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				A7A7A7A70000000000000002 /* AVKit.framework */,
+			);
+			name = Frameworks;
 			sourceTree = "<group>";
 		};
 		F1B630870B2C4A53B2F58F38 /* API */ = {
@@ -263,7 +263,10 @@
 		107381B6827944AA8BB9D3E2 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ARCHS = "arm64 x86_64";
+				ARCHS = (
+					arm64,
+					x86_64,
+				);
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = OpenVKmacOS/Resources/OpenVKmacOS.entitlements;
 				CODE_SIGN_STYLE = Automatic;
@@ -274,6 +277,7 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = OpenVKmacOS/Resources/Info.plist;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.social-networking";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
@@ -294,6 +298,10 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
+				ARCHS = (
+					arm64,
+					x86_64,
+				);
 				CLANG_ANALYZER_NONNULL = YES;
 				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
 				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
@@ -339,7 +347,6 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				ARCHS = "arm64 x86_64";
 				MACOSX_DEPLOYMENT_TARGET = 26.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
@@ -353,7 +360,10 @@
 		B6AB41CC055845F58A5EEED5 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ARCHS = "arm64 x86_64";
+				ARCHS = (
+					arm64,
+					x86_64,
+				);
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = OpenVKmacOS/Resources/OpenVKmacOS.entitlements;
 				CODE_SIGN_STYLE = Automatic;
@@ -364,6 +374,7 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = OpenVKmacOS/Resources/Info.plist;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.social-networking";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
@@ -384,6 +395,10 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
+				ARCHS = (
+					arm64,
+					x86_64,
+				);
 				CLANG_ANALYZER_NONNULL = YES;
 				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
 				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
@@ -430,7 +445,6 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				ARCHS = "arm64 x86_64";
 				MACOSX_DEPLOYMENT_TARGET = 26.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;

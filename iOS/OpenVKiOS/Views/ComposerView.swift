@@ -46,6 +46,7 @@ private struct ComposerAttachment: Identifiable, Hashable {
 struct ComposerView: View {
     @EnvironmentObject private var session: SessionStore
     @Environment(\.dismiss) private var dismiss
+    @AppStorage("ovk.showErrors") private var showErrors = true
     @State private var text = ""
     @State private var attachments: [ComposerAttachment] = []
     @State private var isPosting = false
@@ -71,7 +72,7 @@ struct ComposerView: View {
     var body: some View {
         NavigationView {
             VStack(alignment: .leading, spacing: 10) {
-                if let publishError {
+                if showErrors, let publishError {
                     Label(publishError, systemImage: "exclamationmark.triangle.fill")
                         .font(.callout)
                         .foregroundStyle(.red)
@@ -507,6 +508,7 @@ private struct ComposerAttachmentCard: View {
 private struct ProfileMediaPicker: View {
     @EnvironmentObject private var session: SessionStore
     @Environment(\.dismiss) private var dismiss
+    @AppStorage("ovk.showErrors") private var showErrors = true
     @State private var kind: ComposerMediaKind = .photo
     @State private var selected: [ComposerAttachment]
     @State private var photos: [ComposerAttachment] = []
@@ -549,7 +551,7 @@ private struct ProfileMediaPicker: View {
                     Spacer()
                     ProgressView("Загрузка медиатеки…")
                     Spacer()
-                } else if let errorText, visibleItems.isEmpty {
+                } else if showErrors, let errorText, visibleItems.isEmpty {
                     Spacer()
                     VStack(spacing: 12) {
                         Label(errorText, systemImage: "exclamationmark.triangle")

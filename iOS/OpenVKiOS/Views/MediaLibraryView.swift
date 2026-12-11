@@ -442,6 +442,7 @@ struct AudioSeekBar: View {
 struct VideoLibraryView: View {
     @EnvironmentObject private var session: SessionStore
     @EnvironmentObject private var videoCache: VideoCacheManager
+    @AppStorage("ovk.showErrors") private var showErrors = true
     let owner: MediaOwner
     @State private var mode: MediaListMode = .owner
     @State private var videos: [OVKVideo] = []
@@ -489,7 +490,7 @@ struct VideoLibraryView: View {
                 }
             }
 
-            if let videoErrorText {
+            if showErrors, let videoErrorText {
                 Section {
                     Label(videoErrorText, systemImage: "exclamationmark.triangle")
                         .font(.caption)
@@ -973,6 +974,7 @@ struct SeekableVideoPlayerView: View {
 /// а после выбора альбома — фотографии внутри него и действия загрузки/создания.
 struct PhotoLibraryView: View {
     @EnvironmentObject private var session: SessionStore
+    @AppStorage("ovk.showErrors") private var showErrors = true
 
     @State private var albums: [OVKPhotoAlbum] = []
     @State private var selectedAlbum: OVKPhotoAlbum?
@@ -987,7 +989,7 @@ struct PhotoLibraryView: View {
 
     var body: some View {
         List {
-            if let errorText {
+            if showErrors, let errorText {
                 Section {
                     Label(errorText, systemImage: "exclamationmark.triangle")
                         .font(.caption)
@@ -1080,6 +1082,11 @@ struct PhotoLibraryView: View {
             Button("Создать") { Task { await createAlbum() } }
         } message: {
             Text("Альбом будет создан в вашей медиатеке OpenVK.")
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .openVKClearImagesCache)) { _ in
+            albums.removeAll()
+            photos.removeAll()
+            selectedAlbum = nil
         }
     }
 

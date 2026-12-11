@@ -11,6 +11,24 @@ SwiftUI-клиент OpenVK в стиле старого VK App 2.0. Проек�
 - Мини-аудиоплеер и полноэкранный аудиоплеер с очередью, repeat, shuffle, mute и перемоткой.
 - Видеоплеер для прямых MP4 и WebView/fallback в браузер для внешних видеохостингов.
 - Кэширование аудио и внутренних MP4-видео.
+- Relay для Apple Watch: часы передают метод API через WatchConnectivity,
+  а iPhone выполняет запрос внутри своего VPN и возвращает сырой JSON.
+
+## Apple Watch и VPN
+
+Watch target встроен в iOS-приложение фазой `Embed Watch Content`. Для режима
+через телефон сначала включите VPN и войдите в OpenVK на iPhone. Токен читается
+из Keychain только на iPhone и не передаётся часам.
+
+Для офлайн-аудио iPhone также скачивает выбранный файл через свой VPN и ставит
+его в фоновую файловую очередь WatchConnectivity. На часах можно загрузить одну
+запись или всю медиатеку; полученные файлы воспроизводятся без сети и iPhone.
+
+Основные файлы:
+
+- `OpenVKiOS/App/WatchRelayManager.swift` — приём запросов WatchConnectivity;
+- `OpenVKiOS/API/OpenVKClient.swift` — выполнение relay-запроса;
+- `../Shared/WatchRelayProtocol.swift` — общий Codable-протокол.
 
 ## Новое: загрузка медиа с устройства
 
@@ -79,7 +97,8 @@ SwiftUI-клиент OpenVK в стиле старого VK App 2.0. Проек�
 
 ## Сборка
 
-Открой `OpenVKiOS.xcodeproj` в Xcode, выбери iOS Simulator или устройство и запусти проект. Минимальная целевая версия — iOS 16+.
+Открой `OpenVK-Apple.xcworkspace` в Xcode, выбери iOS Simulator или устройство
+и запусти проект. Минимальная целевая версия — iOS 15.5.
 
 ## Последние исправления UI медиа
 

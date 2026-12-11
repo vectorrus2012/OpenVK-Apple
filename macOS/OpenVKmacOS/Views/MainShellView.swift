@@ -454,6 +454,7 @@ extension Color {
 struct MiniAudioPlayerView: View {
     @EnvironmentObject private var audioPlayer: AudioPlaybackManager
     @EnvironmentObject private var session: SessionStore
+    @AppStorage("ovk.showErrors") private var showErrors = true
     @State private var isAdding = false
     @State private var isAdded = false
     @State private var addMessage: String?
@@ -474,7 +475,7 @@ struct MiniAudioPlayerView: View {
                             .font(.subheadline)
                             .fontWeight(.semibold)
                             .lineLimit(1)
-                        if let message = audioPlayer.errorText ?? addMessage {
+                        if showErrors, let message = audioPlayer.errorText ?? addMessage {
                             Text(message).font(.caption).foregroundStyle(.secondary).lineLimit(1)
                         } else {
                             Text("\(formatTime(audioPlayer.currentTime)) / \(formatTime(audioPlayer.duration))")

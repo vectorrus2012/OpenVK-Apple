@@ -20,6 +20,10 @@ struct ConversationsView: View {
         .overlay { if isLoading { ProgressView() } }
         .refreshable { await load() }
         .task { await load() }
+        .onReceive(NotificationCenter.default.publisher(for: .openVKClearMessagesCache)) { _ in
+            // Список существует только в памяти View; серверные сообщения не удаляются.
+            items.removeAll()
+        }
     }
 
     private func load() async {

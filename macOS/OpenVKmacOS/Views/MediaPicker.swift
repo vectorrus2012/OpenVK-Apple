@@ -62,7 +62,9 @@ struct MediaPicker: View {
         defer { if didAccess { sourceURL.stopAccessingSecurityScopedResource() } }
 
         let ext = sourceURL.pathExtension
-        var destination = FileManager.default.temporaryDirectory
+        // Все временные копии лежат в собственной подпапке, чтобы настройка
+        // «Очистить временные файлы» не затрагивала чужие системные данные.
+        var destination = OpenVKCacheMaintenance.mediaPickerTemporaryDirectory
             .appendingPathComponent(UUID().uuidString)
         if !ext.isEmpty { destination.appendPathExtension(ext) }
 

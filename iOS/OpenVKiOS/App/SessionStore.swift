@@ -12,13 +12,23 @@ final class SessionStore: ObservableObject {
     @Published var token: String? = KeychainStore.read(service: "OpenVK", account: "access_token")
     @Published var currentUser: OVKUser?
     @Published var isLoading = false
-    @Published var errorText: String?
+    @Published var errorText: String? {
+        didSet {
+            // Большинство экранов пишет ошибку прямо в SessionStore. Отсекаем её
+            // здесь, чтобы выключенная настройка работала и для фоновых запросов.
+            if errorText != nil && !Self.shouldShowErrors { errorText = nil }
+        }
+    }
     let connectivity = ConnectivityMonitor.shared
 
     var isAuthorized: Bool { token?.isEmpty == false && server.isEmpty == false }
 
     var client: OpenVKClient {
         OpenVKClient(server: server, useHTTPS: useHTTPS, accessToken: token)
+    }
+
+    private static var shouldShowErrors: Bool {
+        UserDefaults.standard.object(forKey: "ovk.showErrors") as? Bool ?? true
     }
 
     func signIn(server: String, username: String, password: String, code: String?) async {

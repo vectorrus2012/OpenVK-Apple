@@ -7,6 +7,7 @@ import SwiftUI
 struct LoginView: View {
     @EnvironmentObject private var session: SessionStore
     @ObservedObject private var connectivity = ConnectivityMonitor.shared
+    @AppStorage("ovk.showErrors") private var showErrors = true
     @State private var server = "api.openvk.org"
     @State private var username = ""
     @State private var password = ""
@@ -45,7 +46,7 @@ struct LoginView: View {
                         .textInputAutocapitalization(.never)
                 } header: { Text("Авторизация") }
 
-                if let error = session.errorText, !error.isEmpty {
+                if showErrors, let error = session.errorText, !error.isEmpty {
                     Text(error)
                         .foregroundStyle(.red)
                         .font(.footnote)

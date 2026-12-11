@@ -11,6 +11,12 @@ struct OpenVKiOSApp: App {
     @StateObject private var audioCache = AudioCacheManager()
     @StateObject private var videoCache = VideoCacheManager()
 
+    init() {
+        // Активируем companion-канал до построения UI: сообщение с часов может
+        // разбудить iOS-приложение в фоне для выполнения запроса через VPN.
+        WatchRelayManager.shared.activate()
+    }
+
     var body: some Scene {
         WindowGroup {
             RootView()

@@ -81,7 +81,8 @@ struct MediaPicker: UIViewControllerRepresentable {
                     guard let temporaryURL else { return }
 
                     let ext = temporaryURL.pathExtension.isEmpty ? Self.fallbackExtension(for: typeIdentifier) : temporaryURL.pathExtension
-                    let destinationURL = FileManager.default.temporaryDirectory
+                    // Своя подпапка позволяет безопасно очистить только файлы OpenVK.
+                    let destinationURL = OpenVKCacheMaintenance.mediaPickerTemporaryDirectory
                         .appendingPathComponent(UUID().uuidString)
                         .appendingPathExtension(ext)
                     do {

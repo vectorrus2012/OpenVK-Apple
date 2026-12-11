@@ -63,6 +63,65 @@ struct OpenVKClient {
         return try await requestAPI(request)
     }
 
+    /// Выполняет метод для Apple Watch и возвращает исходный JSON без повторного
+    /// кодирования моделей. Токен добавляется только на iPhone и никогда не
+    /// передаётся через WatchConnectivity.
+    func relayData(
+        for name: String,
+        parameters: [String: String],
+        usePOST: Bool
+    ) async throws -> Data {
+        guard let accessToken, !accessToken.isEmpty else {
+            throw OpenVKError.missingToken
+        }
+
+        var components = URLComponents()
+        components.scheme = scheme
+        components.host = server
+        components.path = "/method/\(name)"
+        guard let url = components.url else { throw OpenVKError.invalidURL }
+
+        var request: URLRequest
+        if usePOST {
+            var formComponents = URLComponents()
+            formComponents.queryItems = parameters.map {
+                URLQueryItem(name: $0.key, value: $0.value)
+            } + [URLQueryItem(name: "access_token", value: accessToken)]
+            request = URLRequest(url: url)
+            request.httpMethod = "POST"
+            request.httpBody = formComponents.percentEncodedQuery?.data(using: .utf8)
+            request.setValue(
+                "application/x-www-form-urlencoded; charset=utf-8",
+                forHTTPHeaderField: "Content-Type"
+            )
+        } else {
+            components.queryItems = parameters.map {
+                URLQueryItem(name: $0.key, value: $0.value)
+            } + [URLQueryItem(name: "access_token", value: accessToken)]
+            guard let queryURL = components.url else { throw OpenVKError.invalidURL }
+            request = URLRequest(url: queryURL)
+        }
+
+        request.timeoutInterval = 45
+        request.cachePolicy = .reloadIgnoringLocalCacheData
+        request.setValue("OpenVK Watch Relay/1.0 (iPhone)", forHTTPHeaderField: "User-Agent")
+        request.setValue("application/json", forHTTPHeaderField: "Accept")
+
+        return try await OpenVKNetwork.runWithOneRetry {
+            let (data, response) = try await OpenVKNetwork.apiSession.data(for: request)
+            guard let http = response as? HTTPURLResponse else {
+                throw OpenVKError.invalidResponse
+            }
+            // JSON с ошибкой API возвращаем часам без изменений: watchOS-клиент
+            // покажет тот же error_code/error_msg, что и iOS-клиент.
+            if !(200...299).contains(http.statusCode),
+               (try? JSONDecoder.ovk.decode(OpenVKErrorEnvelope.self, from: data))?.error == nil {
+                throw OpenVKError.http(http.statusCode)
+            }
+            return data
+        }
+    }
+
     private func request<T: Decodable>(_ url: URL) async throws -> T {
         try await requestAPI(URLRequest(url: url))
     }

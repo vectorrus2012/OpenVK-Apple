@@ -7,6 +7,7 @@ import SwiftUI
 struct RootView: View {
     @EnvironmentObject private var session: SessionStore
     @AppStorage("ovk.theme") private var theme: String = "light"
+    @AppStorage("ovk.showErrors") private var showErrors = true
 
     var body: some View {
         Group {
@@ -18,7 +19,7 @@ struct RootView: View {
             }
         }
         .preferredColorScheme(theme == "dark" ? .dark : .light)
-        .alert("Ошибка", isPresented: Binding(get: { session.errorText != nil }, set: { if !$0 { session.errorText = nil } })) {
+        .alert("Ошибка", isPresented: Binding(get: { showErrors && session.errorText != nil }, set: { if !$0 { session.errorText = nil } })) {
             Button("OK", role: .cancel) { session.errorText = nil }
         } message: { Text(session.errorText ?? "") }
     }

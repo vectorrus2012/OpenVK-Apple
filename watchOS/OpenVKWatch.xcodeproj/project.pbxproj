@@ -1,0 +1,425 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		2EE5FC12E5689B6C3DA4F14D /* WatchTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 47DADDD21E4647B2F092F739 /* WatchTheme.swift */; };
+		459BEBAF4459C3FD7E67DF57 /* OpenVKWatchApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1CFCFE7DFD687646DC2C26D /* OpenVKWatchApp.swift */; };
+		4ACD2A38C7EAEB8B5756BD41 /* WatchProfileView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 926345BD55DD512616B9B35C /* WatchProfileView.swift */; };
+		5D2AA57E3EBB00DB407DA629 /* WatchGroupsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A6C4B6BCFA0178BBB95A49D /* WatchGroupsView.swift */; };
+		5E3531EE0730CBC60CE42682 /* WatchFeedView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 14D478F384F2CD0EBDBB5C47 /* WatchFeedView.swift */; };
+		694801B3FE56231838C6D83A /* WatchRelayProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAF1F148E4501B7F4B2DDB8B /* WatchRelayProtocol.swift */; };
+		6EBE37C9AE87D7D87D3B46BB /* WatchAudioPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 52C8823D2EBD326CFD5D49A9 /* WatchAudioPlayer.swift */; };
+		734EB1D298A334AAF4A85205 /* WatchPhoneRelay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07AF999CA2F27E89B89612F3 /* WatchPhoneRelay.swift */; };
+		88E1594A5048E32EC9393DE7 /* WatchPeopleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B312D6F020FD3767354C1796 /* WatchPeopleView.swift */; };
+		8E691C000F895BE5BC66EA18 /* WatchMediaViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB529C93F01C0462AB13168A /* WatchMediaViews.swift */; };
+		8F7CF9F6AFD8A72BA5BF5E22 /* WatchSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 319C90DCFA53C96F06F30DF3 /* WatchSettingsView.swift */; };
+		9CDC53E33AF8B7D7B414FD99 /* WatchLoginView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3243DF0B1F6D8302222D089A /* WatchLoginView.swift */; };
+		A73B9B31E28F1AED2D382B0F /* OpenVKWatchError.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA229A24BD278849C31236D5 /* OpenVKWatchError.swift */; };
+		AFC3F2FB65755B709D1B60D5 /* OpenVKWatchModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2E1C2D8939C29A6B2DDF1ED /* OpenVKWatchModels.swift */; };
+		C409FD3829F61CDDF2AD9913 /* WatchAudioCacheManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11FCB42C2E014BE5D12DF572 /* WatchAudioCacheManager.swift */; };
+		CB6043A15BC5D6663D9FB56C /* WatchMainMenuView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9434EDAC6AEA3828717C630 /* WatchMainMenuView.swift */; };
+		D07E18075AE998B23B5F698F /* WatchRootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DF9CADAEE397E413D9BB981E /* WatchRootView.swift */; };
+		D52F09F3E55C8EAA48C9A7C0 /* WatchNewPostView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA5285B16931EA0203B83F81 /* WatchNewPostView.swift */; };
+		D790E3BE49DBD19159A32B7D /* WatchNowPlayingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 971324236B94B32F47F8289F /* WatchNowPlayingView.swift */; };
+		E9AF2572442654E5B0E9C641 /* WatchSessionStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5F6B6CF1788240C43DC8167 /* WatchSessionStore.swift */; };
+		F3F9F8FF28EECD7BE264AB69 /* OpenVKWatchClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4C4FCCEC8143E0150C1ECE6 /* OpenVKWatchClient.swift */; };
+		F7FDF37DAE15B58D785A8834 /* WatchMessagesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E291DF6BFD8621470B98DAF0 /* WatchMessagesView.swift */; };
+		FA1E6699E547052E9ABE44EF /* WatchKeychainStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD9E4B6A38F639C4A2ED9CD9 /* WatchKeychainStore.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		07AF999CA2F27E89B89612F3 /* WatchPhoneRelay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchPhoneRelay.swift; sourceTree = "<group>"; };
+		11FCB42C2E014BE5D12DF572 /* WatchAudioCacheManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchAudioCacheManager.swift; sourceTree = "<group>"; };
+		14D478F384F2CD0EBDBB5C47 /* WatchFeedView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchFeedView.swift; sourceTree = "<group>"; };
+		319C90DCFA53C96F06F30DF3 /* WatchSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchSettingsView.swift; sourceTree = "<group>"; };
+		3243DF0B1F6D8302222D089A /* WatchLoginView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchLoginView.swift; sourceTree = "<group>"; };
+		3A6C4B6BCFA0178BBB95A49D /* WatchGroupsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchGroupsView.swift; sourceTree = "<group>"; };
+		47DADDD21E4647B2F092F739 /* WatchTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchTheme.swift; sourceTree = "<group>"; };
+		52C8823D2EBD326CFD5D49A9 /* WatchAudioPlayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchAudioPlayer.swift; sourceTree = "<group>"; };
+		926345BD55DD512616B9B35C /* WatchProfileView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchProfileView.swift; sourceTree = "<group>"; };
+		971324236B94B32F47F8289F /* WatchNowPlayingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchNowPlayingView.swift; sourceTree = "<group>"; };
+		AAF1F148E4501B7F4B2DDB8B /* WatchRelayProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchRelayProtocol.swift; sourceTree = "<group>"; };
+		AD9E4B6A38F639C4A2ED9CD9 /* WatchKeychainStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchKeychainStore.swift; sourceTree = "<group>"; };
+		B312D6F020FD3767354C1796 /* WatchPeopleView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchPeopleView.swift; sourceTree = "<group>"; };
+		BA5285B16931EA0203B83F81 /* WatchNewPostView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchNewPostView.swift; sourceTree = "<group>"; };
+		C2E1C2D8939C29A6B2DDF1ED /* OpenVKWatchModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenVKWatchModels.swift; sourceTree = "<group>"; };
+		CB529C93F01C0462AB13168A /* WatchMediaViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchMediaViews.swift; sourceTree = "<group>"; };
+		D1CFCFE7DFD687646DC2C26D /* OpenVKWatchApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenVKWatchApp.swift; sourceTree = "<group>"; };
+		D4C4FCCEC8143E0150C1ECE6 /* OpenVKWatchClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenVKWatchClient.swift; sourceTree = "<group>"; };
+		DF9CADAEE397E413D9BB981E /* WatchRootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchRootView.swift; sourceTree = "<group>"; };
+		E291DF6BFD8621470B98DAF0 /* WatchMessagesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchMessagesView.swift; sourceTree = "<group>"; };
+		E9434EDAC6AEA3828717C630 /* WatchMainMenuView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchMainMenuView.swift; sourceTree = "<group>"; };
+		EC72B550013153129E218ED3 /* OpenVKWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = OpenVKWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		F5F6B6CF1788240C43DC8167 /* WatchSessionStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchSessionStore.swift; sourceTree = "<group>"; };
+		FA229A24BD278849C31236D5 /* OpenVKWatchError.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenVKWatchError.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		59DBC7D94EB6631574AD452B /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				AAF1F148E4501B7F4B2DDB8B /* WatchRelayProtocol.swift */,
+			);
+			name = Shared;
+			path = ../Shared;
+			sourceTree = "<group>";
+		};
+		600127B8878C375317AA94C0 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				EC72B550013153129E218ED3 /* OpenVKWatch.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		99507747A9885D4E8B25202C /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				14D478F384F2CD0EBDBB5C47 /* WatchFeedView.swift */,
+				3A6C4B6BCFA0178BBB95A49D /* WatchGroupsView.swift */,
+				3243DF0B1F6D8302222D089A /* WatchLoginView.swift */,
+				E9434EDAC6AEA3828717C630 /* WatchMainMenuView.swift */,
+				CB529C93F01C0462AB13168A /* WatchMediaViews.swift */,
+				E291DF6BFD8621470B98DAF0 /* WatchMessagesView.swift */,
+				BA5285B16931EA0203B83F81 /* WatchNewPostView.swift */,
+				971324236B94B32F47F8289F /* WatchNowPlayingView.swift */,
+				B312D6F020FD3767354C1796 /* WatchPeopleView.swift */,
+				926345BD55DD512616B9B35C /* WatchProfileView.swift */,
+				DF9CADAEE397E413D9BB981E /* WatchRootView.swift */,
+				319C90DCFA53C96F06F30DF3 /* WatchSettingsView.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		D1026F6926031D2C150F96EB /* API */ = {
+			isa = PBXGroup;
+			children = (
+				D4C4FCCEC8143E0150C1ECE6 /* OpenVKWatchClient.swift */,
+				FA229A24BD278849C31236D5 /* OpenVKWatchError.swift */,
+			);
+			path = API;
+			sourceTree = "<group>";
+		};
+		DED3F66147B127609A8ED160 = {
+			isa = PBXGroup;
+			children = (
+				F024D6D85D9F5B11D00E9F1A /* OpenVKWatch */,
+				59DBC7D94EB6631574AD452B /* Shared */,
+				600127B8878C375317AA94C0 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		E3545280AB8EA47877EDB07E /* App */ = {
+			isa = PBXGroup;
+			children = (
+				D1CFCFE7DFD687646DC2C26D /* OpenVKWatchApp.swift */,
+				11FCB42C2E014BE5D12DF572 /* WatchAudioCacheManager.swift */,
+				52C8823D2EBD326CFD5D49A9 /* WatchAudioPlayer.swift */,
+				AD9E4B6A38F639C4A2ED9CD9 /* WatchKeychainStore.swift */,
+				07AF999CA2F27E89B89612F3 /* WatchPhoneRelay.swift */,
+				F5F6B6CF1788240C43DC8167 /* WatchSessionStore.swift */,
+				47DADDD21E4647B2F092F739 /* WatchTheme.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		F024D6D85D9F5B11D00E9F1A /* OpenVKWatch */ = {
+			isa = PBXGroup;
+			children = (
+				D1026F6926031D2C150F96EB /* API */,
+				E3545280AB8EA47877EDB07E /* App */,
+				FBB5839D4D0B4692EB3532A4 /* Models */,
+				99507747A9885D4E8B25202C /* Views */,
+			);
+			path = OpenVKWatch;
+			sourceTree = "<group>";
+		};
+		FBB5839D4D0B4692EB3532A4 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				C2E1C2D8939C29A6B2DDF1ED /* OpenVKWatchModels.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		C2EBF0F1D32544FE9590BF2D /* OpenVKWatch */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = E6EBF5F58A2B0C41549A9C7C /* Build configuration list for PBXNativeTarget "OpenVKWatch" */;
+			buildPhases = (
+				D5C20D1641129AF218229496 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = OpenVKWatch;
+			packageProductDependencies = (
+			);
+			productName = OpenVKWatch;
+			productReference = EC72B550013153129E218ED3 /* OpenVKWatch.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		B535BAE44768EAD274775440 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1500;
+				TargetAttributes = {
+					C2EBF0F1D32544FE9590BF2D = {
+						DevelopmentTeam = 9DPPG7HM7B;
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 9397D633097F9EDD52B9066C /* Build configuration list for PBXProject "OpenVKWatch" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = DED3F66147B127609A8ED160;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 600127B8878C375317AA94C0 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				C2EBF0F1D32544FE9590BF2D /* OpenVKWatch */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXSourcesBuildPhase section */
+		D5C20D1641129AF218229496 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				459BEBAF4459C3FD7E67DF57 /* OpenVKWatchApp.swift in Sources */,
+				F3F9F8FF28EECD7BE264AB69 /* OpenVKWatchClient.swift in Sources */,
+				A73B9B31E28F1AED2D382B0F /* OpenVKWatchError.swift in Sources */,
+				AFC3F2FB65755B709D1B60D5 /* OpenVKWatchModels.swift in Sources */,
+				C409FD3829F61CDDF2AD9913 /* WatchAudioCacheManager.swift in Sources */,
+				6EBE37C9AE87D7D87D3B46BB /* WatchAudioPlayer.swift in Sources */,
+				5E3531EE0730CBC60CE42682 /* WatchFeedView.swift in Sources */,
+				5D2AA57E3EBB00DB407DA629 /* WatchGroupsView.swift in Sources */,
+				FA1E6699E547052E9ABE44EF /* WatchKeychainStore.swift in Sources */,
+				9CDC53E33AF8B7D7B414FD99 /* WatchLoginView.swift in Sources */,
+				CB6043A15BC5D6663D9FB56C /* WatchMainMenuView.swift in Sources */,
+				8E691C000F895BE5BC66EA18 /* WatchMediaViews.swift in Sources */,
+				F7FDF37DAE15B58D785A8834 /* WatchMessagesView.swift in Sources */,
+				D52F09F3E55C8EAA48C9A7C0 /* WatchNewPostView.swift in Sources */,
+				D790E3BE49DBD19159A32B7D /* WatchNowPlayingView.swift in Sources */,
+				88E1594A5048E32EC9393DE7 /* WatchPeopleView.swift in Sources */,
+				734EB1D298A334AAF4A85205 /* WatchPhoneRelay.swift in Sources */,
+				4ACD2A38C7EAEB8B5756BD41 /* WatchProfileView.swift in Sources */,
+				694801B3FE56231838C6D83A /* WatchRelayProtocol.swift in Sources */,
+				D07E18075AE998B23B5F698F /* WatchRootView.swift in Sources */,
+				E9AF2572442654E5B0E9C641 /* WatchSessionStore.swift in Sources */,
+				8F7CF9F6AFD8A72BA5BF5E22 /* WatchSettingsView.swift in Sources */,
+				2EE5FC12E5689B6C3DA4F14D /* WatchTheme.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		179D9091A1C94EF86CCE792F /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = 9DPPG7HM7B;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MARKETING_VERSION = 1.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Debug;
+		};
+		8CB21BF2CF5AF384910E5EAE /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = 9DPPG7HM7B;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MARKETING_VERSION = 1.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Release;
+		};
+		DE072E136EC22E56D21C78AB /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = OpenVKWatch/Resources/Info.plist;
+				PRODUCT_BUNDLE_IDENTIFIER = org.openvk.ios.watchkitapp;
+				PRODUCT_NAME = OpenVKWatch;
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Release;
+		};
+		E089B26E0B6139D1D1F2B75D /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = OpenVKWatch/Resources/Info.plist;
+				PRODUCT_BUNDLE_IDENTIFIER = org.openvk.ios.watchkitapp;
+				PRODUCT_NAME = OpenVKWatch;
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		9397D633097F9EDD52B9066C /* Build configuration list for PBXProject "OpenVKWatch" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				179D9091A1C94EF86CCE792F /* Debug */,
+				8CB21BF2CF5AF384910E5EAE /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		E6EBF5F58A2B0C41549A9C7C /* Build configuration list for PBXNativeTarget "OpenVKWatch" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E089B26E0B6139D1D1F2B75D /* Debug */,
+				DE072E136EC22E56D21C78AB /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = B535BAE44768EAD274775440 /* Project object */;
+}

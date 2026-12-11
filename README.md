@@ -1,13 +1,15 @@
 # OpenVK Apple
 
-Нативные клиенты OpenVK для iOS и macOS, написанные на Swift и SwiftUI.
+Нативные клиенты OpenVK для iOS, macOS и Apple Watch, написанные на Swift и SwiftUI.
 
-Это единый репозиторий с двумя самостоятельными Xcode-проектами:
+Это единый репозиторий с тремя самостоятельными Xcode-проектами:
 
 - `iOS/OpenVKiOS.xcodeproj` — iOS 15.5 и новее;
-- `macOS/OpenVKmacOS.xcodeproj` — нативный macOS Tahoe 26, universal `arm64 + x86_64`.
+- `macOS/OpenVKmacOS.xcodeproj` — нативный macOS Tahoe 26, universal `arm64 + x86_64`;
+- `watchOS/OpenVKWatch.xcodeproj` — watchOS 10+ companion-клиент, также встроенный
+  в iOS target для установки и связи через WatchConnectivity.
 
-Для одновременной работы с обеими версиями можно открыть
+Для одновременной работы со всеми тремя версиями можно открыть
 `OpenVK-Apple.xcworkspace`. Общие по назначению файлы пока находятся в каждом
 проекте отдельно: это позволяет собирать платформы независимо, но изменения
 сетевых моделей и API-клиента при необходимости следует синхронизировать.
@@ -22,7 +24,17 @@
 - аудио- и видеоплееры, локальный медиакэш;
 - фотографии и альбомы;
 - воспроизведение внешних видео через WebKit/браузер;
-- подробная диагностика сетевых ошибок.
+- подробная диагностика сетевых ошибок;
+- настройка показа или скрытия сообщений об ошибках;
+- выполнение запросов Apple Watch через companion-приложение iPhone и его VPN;
+- офлайн-аудио на Apple Watch: загрузка одной записи или всей медиатеки,
+  локальное воспроизведение и передача файлов через VPN iPhone;
+- полноценный Watch-плеер: перемотка, очередь, Digital Crown, фон и AirPods;
+- раздельная очистка всего кэша, аудио, видео, фото, внешнего видео,
+  сообщений в памяти и временных файлов загрузки.
+
+Очистка кэша не удаляет аккаунт, токен, настройки и сообщения с сервера.
+Данные фото и сообщений при необходимости загружаются заново.
 
 Поддержка отдельных методов загрузки зависит от конкретного OpenVK-инстанса.
 
@@ -31,9 +43,12 @@
 ```text
 OpenVK-Apple/
 ├── OpenVK-Apple.xcworkspace
+├── Shared/
+│   └── WatchRelayProtocol.swift
 ├── iOS/
 │   ├── OpenVKiOS.xcodeproj
 │   ├── OpenVKiOS/
+│   ├── project.yml
 │   ├── README.md
 │   └── MIGRATION_NOTES.md
 ├── macOS/
@@ -42,15 +57,21 @@ OpenVK-Apple/
 │   ├── README.md
 │   ├── MIGRATION_NOTES.md
 │   └── BUILD_VERIFICATION.md
+├── watchOS/
+│   ├── OpenVKWatch.xcodeproj
+│   ├── OpenVKWatch/
+│   ├── project.yml
+│   ├── README.md
+│   └── BUILD_VERIFICATION.md
 ├── LICENSE
 └── .gitignore
 ```
 
 ## Открытие в Xcode
 
-1. Установите Xcode с нужными iOS/macOS SDK.
+1. Установите Xcode с нужными iOS/macOS/watchOS SDK.
 2. Откройте `OpenVK-Apple.xcworkspace` либо отдельный `.xcodeproj`.
-3. Выберите scheme `OpenVKiOS` или `OpenVKmacOS`.
+3. Выберите scheme `OpenVKiOS`, `OpenVKmacOS` или `OpenVKWatch`.
 4. Укажите свою Team в Signing & Capabilities для запуска на реальном устройстве
    или распространения приложения.
 
@@ -81,6 +102,18 @@ xcodebuild \
   -destination 'generic/platform=macOS' \
   ARCHS='arm64 x86_64' \
   ONLY_ACTIVE_ARCH=NO \
+  CODE_SIGNING_ALLOWED=NO \
+  build
+```
+
+### Apple Watch
+
+```bash
+xcodebuild \
+  -project watchOS/OpenVKWatch.xcodeproj \
+  -scheme OpenVKWatch \
+  -configuration Release \
+  -destination 'generic/platform=watchOS' \
   CODE_SIGNING_ALLOWED=NO \
   build
 ```
