@@ -8,23 +8,23 @@ import AVKit
 struct FeedView: View {
     @EnvironmentObject private var session: SessionStore
     @State private var posts: [OVKWallPost] = []
-    @State private var usersById: [Int: OVKUser] = [:]
-    @State private var groupsById: [Int: OVKGroup] = [:]
+    @State private var authors = WallAuthors()
     @State private var isLoading = false
     @Binding var composerShown: Bool
 
     var body: some View {
         List {
             if isLoading && posts.isEmpty { ProgressView().frame(maxWidth: .infinity) }
-            ForEach(posts) { post in
+            ForEach(posts, id: \.timelineID) { post in
                 PostCardView(
                     post: post,
-                    author: author(for: post),
+                    author: authors.author(post),
                     likeAction: { await toggleLike(post) }
                 )
             }
         }
         .listStyle(.plain)
+        .wallNavigation()
         .refreshable { await load() }
         .toolbar {
             ToolbarItem(placement: .navigation) { Button { composerShown = true } label: { Image(systemName: "square.and.pencil") } }
@@ -44,25 +44,10 @@ struct FeedView: View {
                 "Newsfeed.get",
                 query: ["count": "50", "extended": "1"]
             )
-            let response = result.response
-            posts = response?.items ?? []
-            usersById = Dictionary(uniqueKeysWithValues: (response?.profiles ?? []).map { ($0.id, $0) })
-            groupsById = Dictionary(uniqueKeysWithValues: (response?.groups ?? []).map { ($0.id, $0) })
-        } catch { session.errorText = OpenVKError.describe(error) }
-    }
-
-    private func author(for post: OVKWallPost) -> PostAuthor {
-        guard let id = post.authorId else { return .unknown }
-        if id > 0, let user = usersById[id] {
-            return .user(user)
-        }
-        if id < 0, let group = groupsById[abs(id)] {
-            return .group(group)
-        }
-        if let ownerId = post.ownerId, ownerId < 0, let group = groupsById[abs(ownerId)] {
-            return .group(group)
-        }
-        return .fallback(id)
+            authors = WallAuthors()
+            authors.add(result.response)
+            posts = result.response?.items ?? []
+        } catch { session.errorText = WallError.describe(error) }
     }
 
     private func toggleLike(_ post: OVKWallPost) async {
@@ -110,44 +95,29 @@ enum PostAuthor {
 struct PostCardView: View {
     let post: OVKWallPost
     let author: PostAuthor
+    var wallOwner: Int? = nil
     let likeAction: () async -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            authorHeader
+            WallAuthorButton(author: author, date: post.date)
             if let text = post.text, !text.isEmpty { Text(text).textSelection(.enabled) }
             ForEach(post.attachments ?? [], id: \.self) { attachment in AttachmentView(attachment: attachment) }
-            HStack {
-                Button { Task { await likeAction() } } label: { Label("\(post.likes?.count ?? 0)", systemImage: post.likes?.userLikes == 1 ? "heart.fill" : "heart") }
-                Label("\(post.comments?.count ?? 0)", systemImage: "text.bubble")
+            HStack(spacing: 10) {
+                WallCommentsButton(post: post, owner: wallOwner)
+                Spacer()
                 Label("\(post.reposts?.count ?? 0)", systemImage: "arrowshape.turn.up.right")
+                Button { Task { await likeAction() } } label: {
+                    Label("\(post.likes?.count ?? 0)", systemImage: post.likes?.userLikes == 1 ? "heart.fill" : "heart")
+                        .padding(.horizontal, 8).padding(.vertical, 5)
+                        .background(Color.secondary.opacity(0.12), in: RoundedRectangle(cornerRadius: 4))
+                }
+                .buttonStyle(.plain)
             }
-            .buttonStyle(.borderless)
+            .font(.subheadline)
             .foregroundStyle(.secondary)
         }
-        .padding(.vertical, 8)
-    }
-
-    @ViewBuilder
-    private var authorHeader: some View {
-        switch author {
-        case .user(let user):
-            NavigationLink {
-                UserProfileView(user: user)
-            } label: {
-                AuthorHeaderContent(author: author, date: post.date)
-            }
-            .buttonStyle(.plain)
-        case .group(let group):
-            NavigationLink {
-                GroupProfileView(group: group)
-            } label: {
-                AuthorHeaderContent(author: author, date: post.date)
-            }
-            .buttonStyle(.plain)
-        case .fallback, .unknown:
-            AuthorHeaderContent(author: author, date: post.date)
-        }
+        .padding(.vertical, 6)
     }
 }
 
@@ -198,6 +168,8 @@ struct AttachmentView: View {
             AudioAttachmentView(audio: audio)
         } else if let video = attachment.video {
             VideoAttachmentView(video: video)
+        } else if let document = attachment.doc {
+            WallDocumentView(document: document)
         } else if let link = attachment.link {
             Link(link.title ?? link.url ?? "Ссылка", destination: URL(string: link.url ?? "https://openvk.org")!)
         }

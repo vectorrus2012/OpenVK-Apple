@@ -6,7 +6,7 @@ import SwiftUI
 
 struct WatchLoginView: View {
     @EnvironmentObject private var session: WatchSessionStore
-    @AppStorage("ovk.watch.usePhoneRelay") private var usePhoneRelay = true
+    @EnvironmentObject private var audioCache: WatchAudioCacheManager
     @State private var server = "api.openvk.org"
     @State private var username = ""
     @State private var password = ""
@@ -21,11 +21,13 @@ struct WatchLoginView: View {
                         .foregroundStyle(Color.openVKBlue)
                     Text("OpenVK")
                         .font(.headline)
-                    Text("Вход на часах")
-                        .font(.caption2)
-                        .foregroundStyle(.secondary)
-
-                    if usePhoneRelay {
+                    if !audioCache.cachedTracks.isEmpty {
+                        NavigationLink { WatchOfflineAudioView() } label: {
+                            Label("Офлайн-аудио", systemImage: "music.note")
+                        }
+                    }
+                    WatchConnectionPicker()
+                    if session.usePhoneRelay {
                         Group {
                             Button {
                                 Task { await session.refreshPhoneSession() }
@@ -43,52 +45,64 @@ struct WatchLoginView: View {
                                 .font(.caption2)
                                 .foregroundStyle(.secondary)
                                 .multilineTextAlignment(.center)
-
-                            Divider()
-                            Text("Прямой вход без iPhone")
-                                .font(.caption2)
-                                .foregroundStyle(.secondary)
                         }
+                        .disabled(session.isCheckingPhone)
+                    } else {
+                        TextField("Сервер", text: $server)
+                            .textInputAutocapitalization(.never)
+                        TextField("Логин", text: $username)
+                            .textInputAutocapitalization(.never)
+                        SecureField("Пароль", text: $password)
+                        TextField("Код 2FA, если нужен", text: $code)
+
+                        Toggle("HTTPS", isOn: $session.useHTTPS)
+
+                        Button {
+                            Task {
+                                await session.signIn(
+                                    server: server,
+                                    username: username,
+                                    password: password,
+                                    code: code.isEmpty ? nil : code
+                                )
+                            }
+                        } label: {
+                            if session.isLoading {
+                                ProgressView()
+                            } else {
+                                Label("Войти", systemImage: "arrow.right.circle.fill")
+                            }
+                        }
+                        .buttonStyle(.borderedProminent)
+                        .tint(.openVKBlue)
+                        .disabled(session.isLoading || username.isEmpty || password.isEmpty)
                     }
-
-                    TextField("Сервер", text: $server)
-                        .textInputAutocapitalization(.never)
-                    TextField("Логин", text: $username)
-                        .textInputAutocapitalization(.never)
-                    SecureField("Пароль", text: $password)
-                    TextField("Код 2FA, если нужен", text: $code)
-
-                    Toggle("HTTPS", isOn: $session.useHTTPS)
-
-                    Button {
-                        Task {
-                            await session.signIn(
-                                server: server,
-                                username: username,
-                                password: password,
-                                code: code.isEmpty ? nil : code
-                            )
-                        }
-                    } label: {
-                        if session.isLoading {
-                            ProgressView()
-                        } else {
-                            Label("Войти", systemImage: "arrow.right.circle.fill")
-                        }
-                    }
-                    .buttonStyle(.borderedProminent)
-                    .tint(.openVKBlue)
-                    .disabled(session.isLoading || username.isEmpty || password.isEmpty)
-
-                    Text("При режиме через iPhone запрос выполняется телефоном внутри его VPN. Поля ниже нужны только для прямого подключения часов.")
-                        .font(.caption2)
-                        .foregroundStyle(.secondary)
-                        .multilineTextAlignment(.center)
                 }
                 .padding(.horizontal, 4)
             }
             .navigationTitle("OpenVK")
             .onAppear { server = session.server }
+            .onChange(of: session.usePhoneRelay) { _, _ in
+                server = session.server
+                password = ""
+                code = ""
+            }
         }
+    }
+}
+
+struct WatchConnectionPicker: View {
+    @EnvironmentObject private var session: WatchSessionStore
+
+    var body: some View {
+        Picker("Подключение", selection: Binding(
+            get: { session.usePhoneRelay },
+            set: { session.switchConnection(toPhone: $0) }
+        )) {
+            Text("iPhone (VPN)").tag(true)
+            Text("Apple Watch").tag(false)
+        }
+        .pickerStyle(.navigationLink)
+        .disabled(session.isLoading)
     }
 }

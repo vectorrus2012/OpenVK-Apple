@@ -186,13 +186,17 @@ struct OVKWallPost: Identifiable, Decodable, Hashable {
 
     enum CodingKeys: String, CodingKey {
         case id, ownerId = "owner_id", fromId = "from_id", sourceId = "source_id"
+        case postId = "post_id"
         case date, text, likes, reposts, comments, attachments
     }
 
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
-        id = c.decodeFlexibleIntIfPresent(.id) ?? Int.random(in: 1...Int.max)
-        ownerId = c.decodeFlexibleIntIfPresent(.ownerId)
+        guard let identifier = c.decodeFlexibleIntIfPresent(.id) ?? c.decodeFlexibleIntIfPresent(.postId) else {
+            throw DecodingError.keyNotFound(CodingKeys.id, .init(codingPath: decoder.codingPath, debugDescription: "Нет ID записи"))
+        }
+        id = identifier
+        ownerId = c.decodeFlexibleIntIfPresent(.ownerId) ?? c.decodeFlexibleIntIfPresent(.sourceId)
         fromId = c.decodeFlexibleIntIfPresent(.fromId)
         sourceId = c.decodeFlexibleIntIfPresent(.sourceId)
         date = c.decodeFlexibleDateIfPresent(.date)
@@ -227,8 +231,9 @@ struct OVKAttachment: Decodable, Hashable {
     let video: OVKVideo?
     let audio: OVKAudio?
     let link: OVKLink?
+    let doc: OVKDocument?
 
-    enum CodingKeys: String, CodingKey { case type, photo, video, audio, link }
+    enum CodingKeys: String, CodingKey { case type, photo, video, audio, link, doc }
 
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -237,6 +242,7 @@ struct OVKAttachment: Decodable, Hashable {
         video = try? c.decodeIfPresent(OVKVideo.self, forKey: .video)
         audio = try? c.decodeIfPresent(OVKAudio.self, forKey: .audio)
         link = try? c.decodeIfPresent(OVKLink.self, forKey: .link)
+        doc = try? c.decodeIfPresent(OVKDocument.self, forKey: .doc)
     }
 }
 
@@ -812,6 +818,16 @@ struct OVKAudioUploadResult: Decodable {
     let hash: String?
     let file: String?
 
+    private enum Keys: String, CodingKey { case server, audio, hash, file }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: Keys.self)
+        server = (try? c.decode(String.self, forKey: .server)) ?? (try? c.decode(Int.self, forKey: .server)).map(String.init)
+        audio = try? c.decode(String.self, forKey: .audio)
+        hash = try? c.decode(String.self, forKey: .hash)
+        file = try? c.decode(String.self, forKey: .file)
+    }
+
     var saveQuery: [String: String] {
         var query: [String: String] = [:]
         if let server, !server.isEmpty { query["server"] = server }
@@ -907,6 +923,14 @@ struct OVKPhotoUploadResult: Decodable {
 
     enum CodingKeys: String, CodingKey { case server, photo, photosList = "photos_list", hash }
 
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        server = (try? c.decode(String.self, forKey: .server)) ?? (try? c.decode(Int.self, forKey: .server)).map(String.init)
+        photo = try? c.decode(String.self, forKey: .photo)
+        photosList = try? c.decode(String.self, forKey: .photosList)
+        hash = try? c.decode(String.self, forKey: .hash)
+    }
+
     var albumSaveQuery: [String: String] {
         var query: [String: String] = [:]
         if let server, !server.isEmpty { query["server"] = server }
@@ -931,22 +955,26 @@ struct OVKPhotoUploadResult: Decodable {
 /// Audio.save и некоторые upload-серверы OpenVK возвращают разные имена ID,
 /// поэтому декодируем все распространённые варианты в одну модель.
 struct OVKMediaIdentity: Decodable, Hashable {
+    let accessKey: String?
     let id: Int?
     let ownerId: Int?
 
     enum CodingKeys: String, CodingKey {
+        case accessKey = "access_key"
         case id, aid, vid, pid
         case audioId = "audio_id", videoId = "video_id", photoId = "photo_id"
         case ownerId = "owner_id", owner, oid
     }
 
     init(id: Int?, ownerId: Int?) {
+        accessKey = nil
         self.id = id
         self.ownerId = ownerId
     }
 
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
+        accessKey = try? c.decodeIfPresent(String.self, forKey: .accessKey)
         id = c.decodeFlexibleIntIfPresent(.id)
             ?? c.decodeFlexibleIntIfPresent(.audioId)
             ?? c.decodeFlexibleIntIfPresent(.videoId)

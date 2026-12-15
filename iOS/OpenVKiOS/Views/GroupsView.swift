@@ -5,6 +5,7 @@
 import SwiftUI
 
 struct GroupsView: View {
+    var ownerId: Int? = nil
     @EnvironmentObject private var session: SessionStore
     @State private var groups: [OVKGroup] = []
     @State private var query = ""
@@ -46,7 +47,9 @@ struct GroupsView: View {
         isSearching = true
         defer { isSearching = false }
         do {
-            let response: OpenVKResponse<OVKList<OVKGroup>> = try await session.client.method("Groups.get", query: ["extended": "1", "count": "100"])
+            var parameters = ["extended": "1", "count": "100"]
+            if let ownerId { parameters["user_id"] = String(ownerId) }
+            let response: OpenVKResponse<OVKList<OVKGroup>> = try await session.client.method("Groups.get", query: parameters)
             groups = response.response?.items ?? []
         } catch { session.errorText = OpenVKError.describe(error) }
     }

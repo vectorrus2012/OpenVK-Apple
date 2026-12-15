@@ -36,8 +36,7 @@ enum WatchPostAuthor {
 struct WatchFeedView: View {
     @EnvironmentObject private var session: WatchSessionStore
     @State private var posts: [OVKWallPost] = []
-    @State private var users: [Int: OVKUser] = [:]
-    @State private var groups: [Int: OVKGroup] = [:]
+    @State private var authors = WallAuthors()
     @State private var isLoading = false
 
     var body: some View {
@@ -46,15 +45,16 @@ struct WatchFeedView: View {
                 Text("Лента пуста")
                     .foregroundStyle(.secondary)
             }
-            ForEach(posts) { post in
+            ForEach(posts, id: \.timelineID) { post in
                 WatchPostCard(
                     post: post,
-                    author: author(for: post),
+                    author: authors.author(post),
                     likeAction: { await toggleLike(post) }
                 )
             }
         }
         .navigationTitle("Новости")
+        .wallNavigation()
         .refreshable { await load() }
         .watchLoading(isLoading && posts.isEmpty)
         .task {
@@ -71,23 +71,10 @@ struct WatchFeedView: View {
                     "Newsfeed.get",
                     query: ["count": "25", "extended": "1"]
                 )
+            authors = WallAuthors()
+            authors.add(result.response)
             posts = result.response?.items ?? []
-            users = Dictionary(
-                uniqueKeysWithValues: (result.response?.profiles ?? []).map { ($0.id, $0) }
-            )
-            groups = Dictionary(
-                uniqueKeysWithValues: (result.response?.groups ?? []).map { ($0.id, $0) }
-            )
-        } catch {
-            session.errorText = OpenVKWatchError.describe(error)
-        }
-    }
-
-    private func author(for post: OVKWallPost) -> WatchPostAuthor {
-        guard let id = post.authorId else { return .unknown }
-        if id > 0, let user = users[id] { return .user(user) }
-        if id < 0, let group = groups[abs(id)] { return .group(group) }
-        return .fallback(id)
+        } catch { session.errorText = WallError.describe(error) }
     }
 
     private func toggleLike(_ post: OVKWallPost) async {
@@ -112,24 +99,12 @@ struct WatchFeedView: View {
 struct WatchPostCard: View {
     let post: OVKWallPost
     let author: WatchPostAuthor
+    var wallOwner: Int? = nil
     let likeAction: () async -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 7) {
-            HStack(spacing: 6) {
-                WatchAvatar(url: author.avatarURL, systemImage: author.icon, size: 28)
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(author.name)
-                        .font(.caption)
-                        .fontWeight(.semibold)
-                        .lineLimit(1)
-                    if let date = post.date {
-                        Text(date, style: .relative)
-                            .font(.system(size: 9))
-                            .foregroundStyle(.secondary)
-                    }
-                }
-            }
+            WallAuthorButton(author: author, date: post.date)
 
             if let text = post.text, !text.isEmpty {
                 Text(text)
@@ -152,7 +127,7 @@ struct WatchPostCard: View {
                 .buttonStyle(.plain)
                 .foregroundStyle(post.likes?.userLikes == 1 ? .red : .secondary)
 
-                Label(String(post.comments?.count ?? 0), systemImage: "bubble.left")
+                WallCommentsButton(post: post, owner: wallOwner)
                     .foregroundStyle(.secondary)
             }
             .font(.caption2)
@@ -161,13 +136,13 @@ struct WatchPostCard: View {
     }
 }
 
-private struct WatchAttachmentView: View {
+struct WatchAttachmentView: View {
     @EnvironmentObject private var audioPlayer: WatchAudioPlayer
     let attachment: OVKAttachment
 
     var body: some View {
         if let url = attachment.photo?.bestURL {
-            AsyncImage(url: url) { image in
+            WatchCachedImage(url: url) { image in
                 image.resizable().scaledToFit()
             } placeholder: {
                 ProgressView()
@@ -190,7 +165,7 @@ private struct WatchAttachmentView: View {
         } else if let video = attachment.video {
             VStack(alignment: .leading, spacing: 4) {
                 if let previewURL = video.previewURL {
-                    AsyncImage(url: previewURL) { image in
+                    WatchCachedImage(url: previewURL) { image in
                         image.resizable().scaledToFit()
                     } placeholder: {
                         ProgressView()
@@ -207,6 +182,8 @@ private struct WatchAttachmentView: View {
                         .font(.caption)
                 }
             }
+        } else if let document = attachment.doc {
+            WallDocumentView(document: document)
         } else if let link = attachment.link,
                   let value = link.url,
                   let url = URL(string: value) {

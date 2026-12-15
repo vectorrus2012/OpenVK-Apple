@@ -59,7 +59,7 @@ struct OpenVKClient {
 
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
-        request.httpBody = formComponents.percentEncodedQuery?.data(using: .utf8)
+        request.httpBody = formComponents.percentEncodedQuery?.replacingOccurrences(of: "+", with: "%2B").data(using: .utf8)
         request.setValue("application/x-www-form-urlencoded; charset=utf-8", forHTTPHeaderField: "Content-Type")
         return try await requestAPI(request)
     }
@@ -78,7 +78,7 @@ struct OpenVKClient {
         // Инстансы OpenVK могут медленно отвечать из-за DNS/IPv6/TLS или смены сети.
         // Поэтому API-запросы выполняются через отдельную URLSession с
         // waitsForConnectivity и одним мягким retry.
-        return try await OpenVKNetwork.runWithOneRetry {
+        return try await OpenVKNetwork.runWithOneRetry(allowRetry: request.httpMethod != "POST") {
             let (data, response) = try await OpenVKNetwork.apiSession.data(for: request)
             return try decodeResponse(data: data, response: response)
         }
@@ -135,11 +135,12 @@ enum OpenVKNetwork {
         return URLSession(configuration: configuration)
     }()
 
-    static func runWithOneRetry<T>(_ operation: @escaping () async throws -> T) async throws -> T {
+    static func runWithOneRetry<T>(allowRetry: Bool = true, _ operation: @escaping () async throws -> T) async throws -> T {
         do {
             return try await operation()
         } catch {
-            guard isRetryable(error) else { throw error }
+            // Сервер мог сохранить комментарий до потери ответа. Повтор POST создаст дубль.
+            guard allowRetry, isRetryable(error) else { throw error }
             try? await Task.sleep(nanoseconds: 700_000_000)
             return try await operation()
         }

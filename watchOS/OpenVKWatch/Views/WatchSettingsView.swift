@@ -10,7 +10,6 @@ struct WatchSettingsView: View {
     @EnvironmentObject private var audioCache: WatchAudioCacheManager
     @ObservedObject private var phoneRelay = WatchPhoneRelay.shared
     @AppStorage("ovk.watch.showErrors") private var showErrors = true
-    @AppStorage("ovk.watch.usePhoneRelay") private var usePhoneRelay = true
     @AppStorage("ovk.watch.directFallback") private var directFallback = true
     @State private var cacheMessage: String?
 
@@ -29,49 +28,48 @@ struct WatchSettingsView: View {
                     .foregroundStyle(.secondary)
             }
 
-            Section("iPhone и VPN") {
-                Toggle("Через iPhone", isOn: $usePhoneRelay)
-                    .onChange(of: usePhoneRelay) { _, value in
-                        if value {
-                            Task { await session.refreshPhoneSession() }
+            Section("Подключение") {
+                WatchConnectionPicker()
+            }
+            if session.usePhoneRelay {
+                Section("iPhone и VPN") {
+                    Toggle("Прямой резерв", isOn: $directFallback)
+
+                    Button {
+                        Task { await session.refreshPhoneSession() }
+                    } label: {
+                        if session.isCheckingPhone {
+                            ProgressView()
+                        } else {
+                            Label("Проверить iPhone", systemImage: "iphone.and.arrow.forward")
                         }
                     }
-                Toggle("Прямой резерв", isOn: $directFallback)
-                    .disabled(!usePhoneRelay)
+                    .disabled(session.isCheckingPhone)
 
-                Button {
-                    Task { await session.refreshPhoneSession() }
-                } label: {
-                    if session.isCheckingPhone {
-                        ProgressView()
-                    } else {
-                        Label("Проверить iPhone", systemImage: "iphone.and.arrow.forward")
-                    }
+                    Text(session.phoneRelayMessage)
+                        .font(.caption2)
+                        .foregroundStyle(
+                            session.phoneRelayAuthorized ? Color.green : Color.secondary
+                        )
+
+                    Text(phoneRelay.isReachable ? "iPhone доступен сейчас" : "iPhone сейчас недоступен")
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+
+                    Text("API-запрос выполняется на iPhone и использует его VPN. Токен на часы не передаётся.")
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
                 }
-                .disabled(!usePhoneRelay || session.isCheckingPhone)
-
-                Text(session.phoneRelayMessage)
-                    .font(.caption2)
-                    .foregroundStyle(
-                        session.phoneRelayAuthorized ? Color.green : Color.secondary
-                    )
-
-                Text(phoneRelay.isReachable ? "iPhone доступен сейчас" : "iPhone будет разбужен при запросе")
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
-
-                Text("API-запрос выполняется на iPhone и использует его VPN. Токен на часы не передаётся.")
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
             }
 
             Section("Сеть") {
-                Toggle("HTTPS", isOn: $session.useHTTPS)
+                Text(session.useHTTPS ? "HTTPS" : "HTTP")
                 Text(session.server)
                     .font(.caption2)
                     .foregroundStyle(.secondary)
                 Button(role: .destructive) {
                     URLCache.shared.removeAllCachedResponses()
+                    WatchReadCache.clear()
                     cacheMessage = "Кэш очищен"
                 } label: {
                     Label("Очистить кэш", systemImage: "trash")

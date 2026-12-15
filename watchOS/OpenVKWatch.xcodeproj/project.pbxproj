@@ -13,6 +13,9 @@
 		5D2AA57E3EBB00DB407DA629 /* WatchGroupsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A6C4B6BCFA0178BBB95A49D /* WatchGroupsView.swift */; };
 		5E3531EE0730CBC60CE42682 /* WatchFeedView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 14D478F384F2CD0EBDBB5C47 /* WatchFeedView.swift */; };
 		694801B3FE56231838C6D83A /* WatchRelayProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAF1F148E4501B7F4B2DDB8B /* WatchRelayProtocol.swift */; };
+		600FF111C0DE002600CAFE01 /* WallDiscussion.swift in Sources */ = {isa = PBXBuildFile; fileRef = 600FF111C0DE002600CAFE02 /* WallDiscussion.swift */; };
+		67A0C0D1001A002612AAFF01 /* WallMedia.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67A0C0D1001A002612AAFF02 /* WallMedia.swift */; };
+		67A0C0D2001A002612AAFF01 /* AttachmentPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67A0C0D2001A002612AAFF02 /* AttachmentPicker.swift */; };
 		6EBE37C9AE87D7D87D3B46BB /* WatchAudioPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 52C8823D2EBD326CFD5D49A9 /* WatchAudioPlayer.swift */; };
 		734EB1D298A334AAF4A85205 /* WatchPhoneRelay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07AF999CA2F27E89B89612F3 /* WatchPhoneRelay.swift */; };
 		88E1594A5048E32EC9393DE7 /* WatchPeopleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B312D6F020FD3767354C1796 /* WatchPeopleView.swift */; };
@@ -44,6 +47,9 @@
 		926345BD55DD512616B9B35C /* WatchProfileView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchProfileView.swift; sourceTree = "<group>"; };
 		971324236B94B32F47F8289F /* WatchNowPlayingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchNowPlayingView.swift; sourceTree = "<group>"; };
 		AAF1F148E4501B7F4B2DDB8B /* WatchRelayProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchRelayProtocol.swift; sourceTree = "<group>"; };
+		600FF111C0DE002600CAFE02 /* WallDiscussion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ../Shared/WallDiscussion.swift; sourceTree = SOURCE_ROOT; };
+		67A0C0D1001A002612AAFF02 /* WallMedia.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ../Shared/WallMedia.swift; sourceTree = SOURCE_ROOT; };
+		67A0C0D2001A002612AAFF02 /* AttachmentPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ../Shared/AttachmentPicker.swift; sourceTree = SOURCE_ROOT; };
 		AD9E4B6A38F639C4A2ED9CD9 /* WatchKeychainStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchKeychainStore.swift; sourceTree = "<group>"; };
 		B312D6F020FD3767354C1796 /* WatchPeopleView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchPeopleView.swift; sourceTree = "<group>"; };
 		BA5285B16931EA0203B83F81 /* WatchNewPostView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchNewPostView.swift; sourceTree = "<group>"; };
@@ -64,6 +70,9 @@
 			isa = PBXGroup;
 			children = (
 				AAF1F148E4501B7F4B2DDB8B /* WatchRelayProtocol.swift */,
+				600FF111C0DE002600CAFE02 /* WallDiscussion.swift */,
+				67A0C0D1001A002612AAFF02 /* WallMedia.swift */,
+				67A0C0D2001A002612AAFF02 /* AttachmentPicker.swift */,
 			);
 			name = Shared;
 			path = ../Shared;
@@ -225,6 +234,9 @@
 				734EB1D298A334AAF4A85205 /* WatchPhoneRelay.swift in Sources */,
 				4ACD2A38C7EAEB8B5756BD41 /* WatchProfileView.swift in Sources */,
 				694801B3FE56231838C6D83A /* WatchRelayProtocol.swift in Sources */,
+				600FF111C0DE002600CAFE01 /* WallDiscussion.swift in Sources */,
+				67A0C0D1001A002612AAFF01 /* WallMedia.swift in Sources */,
+				67A0C0D2001A002612AAFF01 /* AttachmentPicker.swift in Sources */,
 				D07E18075AE998B23B5F698F /* WatchRootView.swift in Sources */,
 				E9AF2572442654E5B0E9C641 /* WatchSessionStore.swift in Sources */,
 				8F7CF9F6AFD8A72BA5BF5E22 /* WatchSettingsView.swift in Sources */,

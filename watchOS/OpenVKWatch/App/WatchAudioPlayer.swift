@@ -40,6 +40,7 @@ final class WatchAudioPlayer: ObservableObject {
     private var remoteCommandTargets: [(MPRemoteCommand, Any)] = []
     private var isAudioSessionActive = false
     private var playbackGeneration = 0
+    private var pendingSeek: UUID?
 
     init() {
         let storedVolume = UserDefaults.standard.object(forKey: "ovk.watch.playerVolume") as? Double
@@ -73,26 +74,23 @@ final class WatchAudioPlayer: ObservableObject {
         preferredURL: URL? = nil,
         queue newQueue: [WatchPlaybackItem]? = nil
     ) {
-        if let newQueue {
-            queue = newQueue
-            currentIndex = queue.firstIndex { $0.id == audio.offlineCacheKey }
-        }
-
-        if currentAudio?.stableId == audio.stableId, player != nil {
-            if isPlaying { pause() }
-            else { Task { await resume() } }
-            return
-        }
-
+        let key = audio.offlineCacheKey
+        if let newQueue { queue = newQueue }
         var item = WatchPlaybackItem(audio: audio, preferredURL: preferredURL)
-        if let index = currentIndex, queue.indices.contains(index) {
-            item = queue[index]
-        } else if let index = queue.firstIndex(where: { $0.id == item.id }) {
+        if let index = queue.firstIndex(where: { $0.id == key }) {
             currentIndex = index
             item = queue[index]
         } else {
             queue = [item]
             currentIndex = 0
+        }
+
+        // Если поток оборвался, повторный выбор скачанного трека открывает файл.
+        let local = WatchAudioCacheManager.shared.cachedURL(for: audio) ?? item.preferredURL
+        let playingURL = (player?.currentItem?.asset as? AVURLAsset)?.url
+        if isCurrent(audio), player != nil, local == nil || playingURL == local {
+            toggleCurrent()
+            return
         }
         Task { await start(item) }
     }
@@ -111,6 +109,7 @@ final class WatchAudioPlayer: ObservableObject {
 
     func stop() {
         playbackGeneration += 1
+        pendingSeek = nil
         player?.pause()
         removePlayerObservers()
         player = nil
@@ -126,14 +125,25 @@ final class WatchAudioPlayer: ObservableObject {
     }
 
     func seek(to seconds: TimeInterval) {
-        guard let player, duration > 0 else { return }
-        let target = min(max(seconds, 0), duration)
+        guard let player, seconds.isFinite else { return }
+        let target = duration > 0 ? min(max(seconds, 0), duration) : max(seconds, 0)
+        let request = UUID()
+        pendingSeek = request
         currentTime = target
         player.seek(
             to: CMTime(seconds: target, preferredTimescale: 600),
             toleranceBefore: .zero,
             toleranceAfter: .zero
-        )
+        ) { [weak self] finished in
+            Task { @MainActor in
+                guard let self, self.pendingSeek == request else { return }
+                self.pendingSeek = nil
+                if !finished, let actual = self.player?.currentTime().seconds, actual.isFinite {
+                    self.currentTime = max(0, actual)
+                }
+                self.updateNowPlayingPlaybackState()
+            }
+        }
         updateNowPlayingPlaybackState()
     }
 
@@ -155,13 +165,15 @@ final class WatchAudioPlayer: ObservableObject {
         }
         guard let currentIndex, currentIndex > 0 else { return }
         self.currentIndex = currentIndex - 1
-        Task { await start(queue[currentIndex - 1]) }
+        let item = queue[currentIndex - 1]
+        Task { await start(item) }
     }
 
     func playNext() {
         guard let currentIndex, currentIndex + 1 < queue.count else { return }
         self.currentIndex = currentIndex + 1
-        Task { await start(queue[currentIndex + 1]) }
+        let item = queue[currentIndex + 1]
+        Task { await start(item) }
     }
 
     /// Повторно вызывает системный выбор Bluetooth-маршрута. Если AirPods уже
@@ -177,18 +189,19 @@ final class WatchAudioPlayer: ObservableObject {
     }
 
     func isCurrent(_ audio: OVKAudio) -> Bool {
-        currentAudio?.stableId == audio.stableId
+        currentAudio?.offlineCacheKey == audio.offlineCacheKey
     }
 
     private func start(_ item: WatchPlaybackItem) async {
-        guard let url = item.preferredURL
-                ?? WatchAudioCacheManager.shared.cachedURL(for: item.audio)
+        guard let url = WatchAudioCacheManager.shared.cachedURL(for: item.audio)
+                ?? item.preferredURL.flatMap({ FileManager.default.fileExists(atPath: $0.path) ? $0 : nil })
                 ?? item.audio.playbackURL else {
             errorText = "У этой записи нет локального файла или прямой ссылки."
             return
         }
 
         playbackGeneration += 1
+        pendingSeek = nil
         let generation = playbackGeneration
         isPreparingRoute = true
         errorText = nil
@@ -263,7 +276,7 @@ final class WatchAudioPlayer: ObservableObject {
             queue: .main
         ) { [weak self, weak player] time in
             Task { @MainActor in
-                guard let self, let player else { return }
+                guard let self, let player, self.player === player, self.pendingSeek == nil else { return }
                 let seconds = time.seconds
                 if seconds.isFinite { self.currentTime = max(seconds, 0) }
                 let itemDuration = player.currentItem?.duration.seconds ?? 0

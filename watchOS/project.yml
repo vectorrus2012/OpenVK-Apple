@@ -24,6 +24,9 @@ targets:
         excludes:
           - Resources
       - path: ../Shared/WatchRelayProtocol.swift
+      - path: ../Shared/WallDiscussion.swift
+      - path: ../Shared/WallMedia.swift
+      - path: ../Shared/AttachmentPicker.swift
     resources:
       - path: OpenVKWatch/Resources/Assets.xcassets
     settings:

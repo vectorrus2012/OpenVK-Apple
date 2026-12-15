@@ -20,6 +20,9 @@
 		31BCDA463CA4CC634CEFC588 /* WatchAudioPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5FB4E8824DAD56D1A23B483 /* WatchAudioPlayer.swift */; };
 		32EBEBDE831401293A2EBCCE /* WatchFeedView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2EA57A0ED6011ACF09337B25 /* WatchFeedView.swift */; };
 		342317D38915B7A6D4865D42 /* WatchRelayProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0EE21D864066AC1B01CF04D1 /* WatchRelayProtocol.swift */; };
+		600FF111C0DE002600CAFE01 /* WallDiscussion.swift in Sources */ = {isa = PBXBuildFile; fileRef = 600FF111C0DE002600CAFE03 /* WallDiscussion.swift */; };
+		67A0C0D1001A002612AAFF01 /* WallMedia.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67A0C0D1001A002612AAFF03 /* WallMedia.swift */; };
+		67A0C0D2001A002612AAFF01 /* AttachmentPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67A0C0D2001A002612AAFF03 /* AttachmentPicker.swift */; };
 		38FA5907F0108BB61F5C42F4 /* OpenVKWatchError.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB087447DEB31AA5993F2CCE /* OpenVKWatchError.swift */; };
 		3D34028EF2FFBD217D3A399F /* WatchTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C095C54E148028B4151C1D9 /* WatchTheme.swift */; };
 		4983CA5457A9C798FACBEABE /* ProfileView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E48A0A68A6684A69B2D19940 /* ProfileView.swift */; };
@@ -33,6 +36,12 @@
 		72A69080442C6180D4179535 /* WatchMediaViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE7F9361AAC21B1300F13643 /* WatchMediaViews.swift */; };
 		77B4B0EDD2E0AABD7453F37B /* AudioCacheManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB371E0C62913B1A0AC3467A /* AudioCacheManager.swift */; };
 		78E72760A4E78F397CE95168 /* WatchRelayProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0EE21D864066AC1B01CF04D1 /* WatchRelayProtocol.swift */; };
+		600FF111C0DE002600CAFE02 /* WallDiscussion.swift in Sources */ = {isa = PBXBuildFile; fileRef = 600FF111C0DE002600CAFE03 /* WallDiscussion.swift */; };
+		67A0C0D1001A002612AAFF02 /* WallMedia.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67A0C0D1001A002612AAFF03 /* WallMedia.swift */; };
+		67A0C0D2001A002612AAFF02 /* AttachmentPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67A0C0D2001A002612AAFF03 /* AttachmentPicker.swift */; };
+		67A0C0D3001A002612AAFF02 /* MediaUpload.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67A0C0D3001A002612AAFF03 /* MediaUpload.swift */; };
+		67A0C0D4001A002612AAFF02 /* PhotoFilters.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67A0C0D4001A002612AAFF03 /* PhotoFilters.swift */; };
+		67A0C0D5001A002612AAFF02 /* WallPostEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67A0C0D5001A002612AAFF03 /* WallPostEditor.swift */; };
 		7CC67EAC3F6B5110706A3CD3 /* WatchNowPlayingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2E94F3245423EA03B32621CD /* WatchNowPlayingView.swift */; };
 		8A5A68D821E6F22ABFCF9D44 /* OpenVKWatch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = 30CD433527BBA29E6D2272E4 /* OpenVKWatch.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		8D0EE06E19E4C2A918590EBA /* WatchKeychainStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 858E62FD8FFAF39968DC0C2D /* WatchKeychainStore.swift */; };
@@ -84,6 +93,12 @@
 /* Begin PBXFileReference section */
 		03DBE452DCCBC655FEDAA737 /* CompatibilityModifiers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompatibilityModifiers.swift; sourceTree = "<group>"; };
 		0EE21D864066AC1B01CF04D1 /* WatchRelayProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchRelayProtocol.swift; sourceTree = "<group>"; };
+		600FF111C0DE002600CAFE03 /* WallDiscussion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ../Shared/WallDiscussion.swift; sourceTree = SOURCE_ROOT; };
+		67A0C0D1001A002612AAFF03 /* WallMedia.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ../Shared/WallMedia.swift; sourceTree = SOURCE_ROOT; };
+		67A0C0D2001A002612AAFF03 /* AttachmentPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ../Shared/AttachmentPicker.swift; sourceTree = SOURCE_ROOT; };
+		67A0C0D3001A002612AAFF03 /* MediaUpload.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ../Shared/MediaUpload.swift; sourceTree = SOURCE_ROOT; };
+		67A0C0D4001A002612AAFF03 /* PhotoFilters.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ../Shared/PhotoFilters.swift; sourceTree = SOURCE_ROOT; };
+		67A0C0D5001A002612AAFF03 /* WallPostEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ../Shared/WallPostEditor.swift; sourceTree = SOURCE_ROOT; };
 		1051F17B6018EF3A0CA69C89 /* WatchRootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchRootView.swift; sourceTree = "<group>"; };
 		147DDC1358799C284FD729A4 /* WatchPeopleView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchPeopleView.swift; sourceTree = "<group>"; };
 		1B807AE1093D6CEE4CF57329 /* AudioPlaybackManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioPlaybackManager.swift; sourceTree = "<group>"; };
@@ -160,6 +175,12 @@
 			isa = PBXGroup;
 			children = (
 				0EE21D864066AC1B01CF04D1 /* WatchRelayProtocol.swift */,
+				600FF111C0DE002600CAFE03 /* WallDiscussion.swift */,
+				67A0C0D1001A002612AAFF03 /* WallMedia.swift */,
+				67A0C0D2001A002612AAFF03 /* AttachmentPicker.swift */,
+				67A0C0D3001A002612AAFF03 /* MediaUpload.swift */,
+				67A0C0D4001A002612AAFF03 /* PhotoFilters.swift */,
+				67A0C0D5001A002612AAFF03 /* WallPostEditor.swift */,
 			);
 			name = Shared;
 			path = ../Shared;
@@ -392,6 +413,12 @@
 				5D89483093481234E64E41BD /* SettingsView.swift in Sources */,
 				FD9272001A490CF8912F355C /* WatchRelayManager.swift in Sources */,
 				78E72760A4E78F397CE95168 /* WatchRelayProtocol.swift in Sources */,
+				600FF111C0DE002600CAFE02 /* WallDiscussion.swift in Sources */,
+				67A0C0D1001A002612AAFF02 /* WallMedia.swift in Sources */,
+				67A0C0D2001A002612AAFF02 /* AttachmentPicker.swift in Sources */,
+				67A0C0D3001A002612AAFF02 /* MediaUpload.swift in Sources */,
+				67A0C0D4001A002612AAFF02 /* PhotoFilters.swift in Sources */,
+				67A0C0D5001A002612AAFF02 /* WallPostEditor.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -418,6 +445,9 @@
 				64049D2CE7D12C932FA392FF /* WatchPhoneRelay.swift in Sources */,
 				598B34881C230B43018DD28D /* WatchProfileView.swift in Sources */,
 				342317D38915B7A6D4865D42 /* WatchRelayProtocol.swift in Sources */,
+				600FF111C0DE002600CAFE01 /* WallDiscussion.swift in Sources */,
+				67A0C0D1001A002612AAFF01 /* WallMedia.swift in Sources */,
+				67A0C0D2001A002612AAFF01 /* AttachmentPicker.swift in Sources */,
 				49F9359DA4CC46831C40F4CA /* WatchRootView.swift in Sources */,
 				B80F809F6768D4E5DA19DCCA /* WatchSessionStore.swift in Sources */,
 				14C38C3F7AACEC0784A31723 /* WatchSettingsView.swift in Sources */,

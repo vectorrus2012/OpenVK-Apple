@@ -104,10 +104,18 @@ final class WatchRelayManager: NSObject, ObservableObject, WCSessionDelegate {
             let server = UserDefaults.standard.string(forKey: "ovk.server") ?? "api.openvk.org"
             let useHTTPS = UserDefaults.standard.object(forKey: "ovk.useHTTPS") as? Bool ?? true
             let token = WatchKeychainAccess.readAccessToken()
+            let sessionID = UserDefaults.standard.string(forKey: "ovk.relaySessionID") ?? UUID().uuidString
+            if token?.isEmpty == false {
+                UserDefaults.standard.set(sessionID, forKey: "ovk.relaySessionID")
+            }
+            if let expected = request.sessionID, expected != sessionID || token?.isEmpty != false {
+                return .failure("На iPhone сменился аккаунт. Обновите подключение в настройках часов.")
+            }
             let snapshot = WatchRelaySessionSnapshot(
                 isAuthorized: token?.isEmpty == false,
                 server: server,
-                useHTTPS: useHTTPS
+                useHTTPS: useHTTPS,
+                sessionID: sessionID
             )
 
             let client = OpenVKClient(
@@ -155,7 +163,7 @@ final class WatchRelayManager: NSObject, ObservableObject, WCSessionDelegate {
                 return .payload(Data("{}".utf8))
             }
         } catch {
-            return .failure(OpenVKError.describe(error))
+            return .failure(OpenVKError.describe(error), transport: error is URLError)
         }
     }
 

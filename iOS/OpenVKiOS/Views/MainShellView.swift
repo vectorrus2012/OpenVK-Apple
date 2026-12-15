@@ -48,6 +48,7 @@ struct MainShellView: View {
     @EnvironmentObject private var audioPlayer: AudioPlaybackManager
     @State private var selection: AppSection = .feed
     @State private var isMenuOpen = false
+    @State private var profileReset = UUID()
     // Единый флаг режима редактирования для медиа-разделов.
     // Верхняя кнопка «Изменить» находится в кастомном баре, а сам список — ниже,
     // поэтому состояние хранится в shell и передаётся в нужный экран через Binding.
@@ -56,35 +57,41 @@ struct MainShellView: View {
 
     var body: some View {
         ZStack(alignment: .leading) {
-            NavigationView {
-                VStack(spacing: 0) {
-                    LegacyTopBar(
-                        title: selection.legacyTitle,
-                        selection: $selection,
-                        isMenuOpen: $isMenuOpen,
-                        showsEditButton: selection == .videos,
-                        isEditing: isMediaEditing,
-                        showsPeopleButton: selection == .groups,
-                        showsComposeButton: selection == .feed,
-                        onEditTap: { isMediaEditing.toggle() },
-                        onComposeTap: { isComposerPresented = true }
-                    )
+            // Плеер занимает собственную высоту и не перекрывает последнюю строку List.
+            VStack(spacing: 0) {
+                NavigationView {
+                    VStack(spacing: 0) {
+                        LegacyTopBar(
+                            title: selection == .profile ? session.currentUser?.firstName ?? selection.legacyTitle : selection.legacyTitle,
+                            selection: $selection,
+                            isMenuOpen: $isMenuOpen,
+                            showsEditButton: selection == .videos,
+                            isEditing: isMediaEditing,
+                            showsPeopleButton: selection == .groups,
+                            showsComposeButton: selection == .feed,
+                            onEditTap: { isMediaEditing.toggle() },
+                            onComposeTap: { isComposerPresented = true }
+                        )
 
-                    screen(for: selection)
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
-                        .background(Color.legacyBackground)
+                        screen(for: selection)
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                            .background(Color.legacyBackground)
+                    }
+                    .navigationBarHidden(true)
                 }
-                .navigationBarHidden(true)
+                .navigationViewStyle(.stack)
+                .id(selection)
+                .id(profileReset)
+
+                if audioPlayer.hasCurrentAudio {
+                    MiniAudioPlayerView()
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
             .offset(x: isMenuOpen ? 280 : 0)
             .scaleEffect(isMenuOpen ? 0.96 : 1.0)
             .disabled(isMenuOpen)
             .animation(.easeOut(duration: 0.22), value: isMenuOpen)
-            .safeAreaInset(edge: .bottom) {
-                if audioPlayer.hasCurrentAudio {
-                    MiniAudioPlayerView()
-                }
-            }
 
             if isMenuOpen {
                 Color.black.opacity(0.18)
@@ -94,7 +101,7 @@ struct MainShellView: View {
                     .transition(.opacity)
             }
 
-            LegacySideMenu(selection: $selection, isOpen: $isMenuOpen)
+            LegacySideMenu(selection: $selection, isOpen: $isMenuOpen, profileReset: $profileReset)
                 .frame(width: 280)
                 .offset(x: isMenuOpen ? 0 : -280)
                 .animation(.easeOut(duration: 0.22), value: isMenuOpen)
@@ -237,38 +244,48 @@ struct LegacySideMenu: View {
     @EnvironmentObject private var session: SessionStore
     @Binding var selection: AppSection
     @Binding var isOpen: Bool
+    @Binding var profileReset: UUID
     @State private var badges = LegacyMenuBadges()
     @State private var didLoadBadges = false
 
     var body: some View {
         VStack(spacing: 0) {
             VStack(alignment: .leading, spacing: 16) {
-                HStack(spacing: 12) {
-                    AsyncImage(url: session.currentUser?.avatarURL) { image in
-                        image.resizable().scaledToFill()
-                    } placeholder: {
-                        Image(systemName: "person.crop.circle.fill")
-                            .resizable()
-                            .foregroundStyle(.white.opacity(0.55))
+                Button {
+                    profileReset = UUID()
+                    selection = .profile
+                    withAnimation { isOpen = false }
+                } label: {
+                    HStack(spacing: 12) {
+                        AsyncImage(url: session.currentUser?.avatarURL) { image in
+                            image.resizable().scaledToFill()
+                        } placeholder: {
+                            Image(systemName: "person.crop.circle.fill")
+                                .resizable()
+                                .foregroundStyle(.white.opacity(0.55))
+                        }
+                        .frame(width: 48, height: 48)
+                        .clipShape(Circle())
+
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(session.currentUser?.displayName ?? "OpenVK")
+                                .font(.system(size: 17, weight: .semibold))
+                                .lineLimit(1)
+                            Text(session.server)
+                                .font(.caption)
+                                .foregroundStyle(.white.opacity(0.62))
+                                .lineLimit(1)
+                        }
+
+                        Spacer()
+
+                        Image(systemName: "camera.fill")
+                            .foregroundStyle(.white.opacity(0.65))
                     }
-                    .frame(width: 48, height: 48)
-                    .clipShape(Circle())
-
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(session.currentUser?.displayName ?? "OpenVK")
-                            .font(.system(size: 17, weight: .semibold))
-                            .lineLimit(1)
-                        Text(session.server)
-                            .font(.caption)
-                            .foregroundStyle(.white.opacity(0.62))
-                            .lineLimit(1)
-                    }
-
-                    Spacer()
-
-                    Image(systemName: "camera.fill")
-                        .foregroundStyle(.white.opacity(0.65))
+                    .contentShape(Rectangle())
                 }
+                .buttonStyle(.plain)
+                .accessibilityHint("Открыть свой профиль")
 
                 HStack(spacing: 8) {
                     Image(systemName: "magnifyingglass")
@@ -324,6 +341,7 @@ struct LegacySideMenu: View {
 
     private func menuButton(_ section: AppSection, badge: String?) -> some View {
         Button {
+            if section == .profile { profileReset = UUID() }
             selection = section
             isOpen = false
         } label: {

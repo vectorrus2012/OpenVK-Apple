@@ -23,6 +23,7 @@ struct MediaPicker: UIViewControllerRepresentable {
     func makeUIViewController(context: Context) -> PHPickerViewController {
         var configuration = PHPickerConfiguration(photoLibrary: .shared())
         configuration.selectionLimit = selectionLimit
+        configuration.selection = .ordered
         switch kind {
         case .images:
             configuration.filter = .images
@@ -39,38 +40,43 @@ struct MediaPicker: UIViewControllerRepresentable {
     func updateUIViewController(_ uiViewController: PHPickerViewController, context: Context) {}
 
     func makeCoordinator() -> Coordinator {
-        Coordinator(onPicked: onPicked, onCancel: onCancel)
+        Coordinator(kind: kind, onPicked: onPicked, onCancel: onCancel)
     }
 
     final class Coordinator: NSObject, PHPickerViewControllerDelegate {
+        private let kind: MediaKind
         private let onPicked: ([URL]) -> Void
         private let onCancel: () -> Void
 
-        init(onPicked: @escaping ([URL]) -> Void, onCancel: @escaping () -> Void) {
+        init(kind: MediaKind, onPicked: @escaping ([URL]) -> Void, onCancel: @escaping () -> Void) {
+            self.kind = kind
             self.onPicked = onPicked
             self.onCancel = onCancel
         }
 
         func picker(_ picker: PHPickerViewController, didFinishPicking results: [PHPickerResult]) {
-            picker.dismiss(animated: true)
             guard !results.isEmpty else {
+                picker.dismiss(animated: true)
                 onCancel()
                 return
             }
 
-            var pickedURLs: [URL] = []
+            var pickedURLs = [URL?](repeating: nil, count: results.count)
             let group = DispatchGroup()
             let lock = NSLock()
 
-            for result in results {
+            for (index, result) in results.enumerated() {
                 let provider = result.itemProvider
-                let supportedTypes = [
-                    UTType.movie.identifier,
-                    UTType.mpeg4Movie.identifier,
-                    UTType.image.identifier,
-                    UTType.jpeg.identifier,
-                    UTType.png.identifier
-                ]
+                // У Live Photo есть и фото, и ролик. Для фильтров запрашиваем
+                // статичный кадр, даже если провайдер первым предлагает видео.
+                let supportedTypes: [String]
+                let images = [UTType.image.identifier, UTType.jpeg.identifier, UTType.png.identifier]
+                let movies = [UTType.movie.identifier, UTType.mpeg4Movie.identifier]
+                switch kind {
+                case .images: supportedTypes = images
+                case .videos: supportedTypes = movies
+                case .imagesAndVideos: supportedTypes = images + movies
+                }
                 guard let typeIdentifier = supportedTypes.first(where: { provider.hasItemConformingToTypeIdentifier($0) }) else {
                     continue
                 }
@@ -92,7 +98,7 @@ struct MediaPicker: UIViewControllerRepresentable {
                         // PHPicker отдаёт временный файл, поэтому копируем его в свой temporaryDirectory.
                         try FileManager.default.copyItem(at: temporaryURL, to: destinationURL)
                         lock.lock()
-                        pickedURLs.append(destinationURL)
+                        pickedURLs[index] = destinationURL
                         lock.unlock()
                     } catch {
                         print("MediaPicker copy error:", error)
@@ -101,7 +107,8 @@ struct MediaPicker: UIViewControllerRepresentable {
             }
 
             group.notify(queue: .main) {
-                self.onPicked(pickedURLs)
+                self.onPicked(pickedURLs.compactMap { $0 })
+                picker.dismiss(animated: true)
             }
         }
 

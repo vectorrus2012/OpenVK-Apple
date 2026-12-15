@@ -11,7 +11,17 @@ struct WatchMainMenuView: View {
     var body: some View {
         NavigationStack {
             List {
-                profileHeader
+                NavigationLink { WatchCurrentProfileView() } label: { profileHeader }
+                    .listRowBackground(Color.clear)
+
+                if session.showingSavedData {
+                    Label("Сохранённые данные", systemImage: "icloud.slash")
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                }
+                menuLink("Офлайн-аудио", icon: "arrow.down.circle") {
+                    WatchOfflineAudioView()
+                }
 
                 if let audio = audioPlayer.currentAudio {
                     Section("Сейчас играет") {
@@ -72,25 +82,21 @@ struct WatchMainMenuView: View {
                 }
             }
             .navigationTitle("OpenVK")
-            .toolbar {
-                Button {
-                    Task { await session.loadCurrentUser() }
-                } label: {
-                    Image(systemName: "arrow.clockwise")
-                }
-            }
+            .refreshable { await session.refresh() }
         }
     }
 
     private var profileHeader: some View {
         HStack(spacing: 8) {
-            WatchAvatar(url: session.currentUser?.avatarURL, size: 38)
+            WatchAvatar(url: session.currentUser?.avatarURL, size: 32)
             VStack(alignment: .leading, spacing: 2) {
                 Text(session.currentUser?.displayName ?? "OpenVK")
-                    .font(.headline)
-                    .lineLimit(1)
+                    .font(.subheadline.bold())
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.85)
                 Text(session.server)
-                    .font(.caption2)
+                    .font(.system(size: 11))
+                    .minimumScaleFactor(0.8)
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
             }

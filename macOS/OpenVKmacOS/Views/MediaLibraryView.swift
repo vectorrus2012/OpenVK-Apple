@@ -1065,10 +1065,8 @@ struct PhotoLibraryView: View {
         .task {
             if albums.isEmpty { await loadAlbums() }
         }
-        .sheet(isPresented: $showingPhotoPicker) {
-            MediaPicker(kind: .images, selectionLimit: 20) { urls in
-                Task { await uploadSelectedPhotoFiles(urls) }
-            } onCancel: {}
+        .importPhotos(isPresented: $showingPhotoPicker, limit: 20) { urls in
+            Task { await uploadSelectedPhotoFiles(urls) }
         }
         .alert("Новый альбом", isPresented: $isCreateAlbumPresented) {
             TextField("Название", text: $newAlbumTitle)
@@ -1166,9 +1164,7 @@ struct PhotoLibraryView: View {
 
         for url in urls {
             do {
-                let data = try Data(contentsOf: url)
-                guard !data.isEmpty else { continue }
-                try await uploadPhotoData(data, to: album)
+                try await uploadPhotoFile(url, to: album)
             } catch {
                 errorText = "Не удалось загрузить фото: \(OpenVKError.describe(error))"
             }
@@ -1179,7 +1175,7 @@ struct PhotoLibraryView: View {
     /// Загрузка фото отличается для обычных альбомов и системного альбома страницы:
     /// обычные альбомы используют Photos.getUploadServer/Photos.save, а системный
     /// профильный альбом — Photos.getWallUploadServer/Photos.saveWallPhoto.
-    private func uploadPhotoData(_ data: Data, to album: OVKPhotoAlbum) async throws {
+    private func uploadPhotoFile(_ file: URL, to album: OVKPhotoAlbum) async throws {
         let uploadTarget: OpenVKResponse<OVKPhotoUploadTarget>
         if album.isProfilePhotosAlbum {
             uploadTarget = try await session.client.method("Photos.getWallUploadServer")
@@ -1190,7 +1186,8 @@ struct PhotoLibraryView: View {
         }
 
         guard let uploadURL = uploadTarget.response?.uploadURL else { throw OpenVKError.invalidResponse }
-        let uploaded = try await uploadImageData(data, filename: "openvk_photo_\(Int(Date().timeIntervalSince1970)).jpg", to: uploadURL)
+        let uploader = MediaUpload(client: session.client, userID: session.currentUser?.id)
+        let uploaded = try await uploader.uploadImage(file, to: uploadURL)
 
         if album.isProfilePhotosAlbum {
             let _: OpenVKResponse<OVKFlexibleResult> = try await session.client.method("Photos.saveWallPhoto", query: uploaded.wallSaveQuery)
@@ -1201,25 +1198,6 @@ struct PhotoLibraryView: View {
         }
     }
 
-    /// Multipart-загрузка изображения. Поле `photo` соответствует VK/OpenVK-подобным
-    /// upload-серверам; сервер возвращает `server/photos_list/hash` или `photo/hash`.
-    private func uploadImageData(_ data: Data, filename: String, to uploadURL: URL) async throws -> OVKPhotoUploadResult {
-        var request = URLRequest(url: uploadURL)
-        request.httpMethod = "POST"
-        let boundary = "Boundary-\(UUID().uuidString)"
-        request.setValue("multipart/form-data; boundary=\(boundary)", forHTTPHeaderField: "Content-Type")
-        var body = Data()
-        body.appendMultipartLine("--\(boundary)")
-        body.appendMultipartLine("Content-Disposition: form-data; name=\"photo\"; filename=\"\(filename)\"")
-        body.appendMultipartLine("Content-Type: image/jpeg")
-        body.appendMultipartLine("")
-        body.append(data)
-        body.appendMultipartLine("")
-        body.appendMultipartLine("--\(boundary)--")
-        let (responseData, response) = try await OpenVKNetwork.mediaSession.upload(for: request, from: body)
-        guard let http = response as? HTTPURLResponse, (200...299).contains(http.statusCode) else { throw OpenVKError.invalidResponse }
-        return try JSONDecoder.ovk.decode(OVKPhotoUploadResult.self, from: responseData)
-    }
 }
 
 struct PhotoAlbumRow: View {

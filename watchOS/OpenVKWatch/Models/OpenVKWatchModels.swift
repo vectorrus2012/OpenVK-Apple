@@ -99,7 +99,7 @@ struct OVKExtendedList<T: Decodable>: Decodable {
     }
 }
 
-struct OVKUser: Identifiable, Decodable, Hashable {
+struct OVKUser: Identifiable, Codable, Hashable {
     let id: Int
     let firstName: String?
     let lastName: String?
@@ -223,13 +223,17 @@ struct OVKWallPost: Identifiable, Decodable, Hashable {
         case ownerId = "owner_id"
         case fromId = "from_id"
         case sourceId = "source_id"
+        case postId = "post_id"
         case date, text, likes, reposts, comments, attachments
     }
 
     init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
-        id = container.flexibleInt(.id) ?? Int.random(in: 1...Int.max)
-        ownerId = container.flexibleInt(.ownerId)
+        guard let identifier = container.flexibleInt(.id) ?? container.flexibleInt(.postId) else {
+            throw DecodingError.keyNotFound(CodingKeys.id, .init(codingPath: decoder.codingPath, debugDescription: "Нет ID записи"))
+        }
+        id = identifier
+        ownerId = container.flexibleInt(.ownerId) ?? container.flexibleInt(.sourceId)
         fromId = container.flexibleInt(.fromId)
         sourceId = container.flexibleInt(.sourceId)
         date = container.flexibleDate(.date)
@@ -247,6 +251,7 @@ struct OVKAttachment: Decodable, Hashable {
     let video: OVKVideo?
     let audio: OVKAudio?
     let link: OVKLink?
+    let doc: OVKDocument?
 }
 
 struct OVKPhoto: Identifiable, Decodable, Hashable {
@@ -318,7 +323,9 @@ struct OVKAudio: Identifiable, Decodable, Hashable {
     }
     /// Безопасное стабильное имя для локального файла. В ссылке могут быть `/`,
     /// query-параметры и временная подпись, поэтому URL нельзя использовать как имя.
+    private var restoredKey: String?
     var offlineCacheKey: String {
+        if let restoredKey { return restoredKey }
         if let ownerId, let id { return "audio_\(ownerId)_\(id)" }
         if let id { return "audio_unknown_\(id)" }
         return "audio_\(Self.fnv1a64(stableId))"
@@ -358,8 +365,10 @@ struct OVKAudio: Identifiable, Decodable, Hashable {
         artist: String?,
         title: String?,
         url: String?,
-        duration: Int?
+        duration: Int?,
+        cacheKey: String? = nil
     ) {
+        restoredKey = cacheKey
         self.id = id
         self.ownerId = ownerId
         self.artist = artist

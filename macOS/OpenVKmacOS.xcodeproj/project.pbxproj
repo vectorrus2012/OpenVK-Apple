@@ -27,6 +27,12 @@
 		ACD001122334455667789003 /* CompatibilityModifiers.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACD001122334455667789004 /* CompatibilityModifiers.swift */; };
 		C1E19F50636F4FC5921038BE /* GroupsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2227A6E5F52C413CABF63FF4 /* GroupsView.swift */; };
 		D2BDEC05EDA148A5B4C80316 /* FeedView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A7CFC4F91534F2CA2A38993 /* FeedView.swift */; };
+		600FF111C0DE002600CAFE01 /* WallDiscussion.swift in Sources */ = {isa = PBXBuildFile; fileRef = 600FF111C0DE002600CAFE02 /* WallDiscussion.swift */; };
+		67A0C0D1001A002612AAFF01 /* WallMedia.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67A0C0D1001A002612AAFF02 /* WallMedia.swift */; };
+		67A0C0D2001A002612AAFF01 /* AttachmentPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67A0C0D2001A002612AAFF02 /* AttachmentPicker.swift */; };
+		67A0C0D3001A002612AAFF01 /* MediaUpload.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67A0C0D3001A002612AAFF02 /* MediaUpload.swift */; };
+		67A0C0D4001A002612AAFF01 /* PhotoFilters.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67A0C0D4001A002612AAFF02 /* PhotoFilters.swift */; };
+		67A0C0D5001A002612AAFF01 /* WallPostEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67A0C0D5001A002612AAFF02 /* WallPostEditor.swift */; };
 		D38A6A46648D429A9440E55F /* ComposerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4EAAFEA94A94E018CB9A506 /* ComposerView.swift */; };
 		DB46D0CCEF644D678C291F2E /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BDC9F726AC304CE493098898 /* RootView.swift */; };
 		DDEEFF001122433445566778 /* ConnectivityMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6478899AABBCC /* ConnectivityMonitor.swift */; };
@@ -35,6 +41,12 @@
 
 /* Begin PBXFileReference section */
 		0A7CFC4F91534F2CA2A38993 /* FeedView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedView.swift; sourceTree = "<group>"; };
+		600FF111C0DE002600CAFE02 /* WallDiscussion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ../Shared/WallDiscussion.swift; sourceTree = SOURCE_ROOT; };
+		67A0C0D1001A002612AAFF02 /* WallMedia.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ../Shared/WallMedia.swift; sourceTree = SOURCE_ROOT; };
+		67A0C0D2001A002612AAFF02 /* AttachmentPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ../Shared/AttachmentPicker.swift; sourceTree = SOURCE_ROOT; };
+		67A0C0D3001A002612AAFF02 /* MediaUpload.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ../Shared/MediaUpload.swift; sourceTree = SOURCE_ROOT; };
+		67A0C0D4001A002612AAFF02 /* PhotoFilters.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ../Shared/PhotoFilters.swift; sourceTree = SOURCE_ROOT; };
+		67A0C0D5001A002612AAFF02 /* WallPostEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ../Shared/WallPostEditor.swift; sourceTree = SOURCE_ROOT; };
 		16CB6CF41CAA4864BDAD0C8A /* LoginView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginView.swift; sourceTree = "<group>"; };
 		1E18A3172DEF4DE281C6ADA2 /* OpenVKmacOSApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenVKmacOSApp.swift; sourceTree = "<group>"; };
 		2227A6E5F52C413CABF63FF4 /* GroupsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GroupsView.swift; sourceTree = "<group>"; };
@@ -116,6 +128,12 @@
 				B4EAAFEA94A94E018CB9A506 /* ComposerView.swift */,
 				8A7BEA5317E3485CA969AF4D /* ConversationsView.swift */,
 				0A7CFC4F91534F2CA2A38993 /* FeedView.swift */,
+				600FF111C0DE002600CAFE02 /* WallDiscussion.swift */,
+				67A0C0D1001A002612AAFF02 /* WallMedia.swift */,
+				67A0C0D2001A002612AAFF02 /* AttachmentPicker.swift */,
+				67A0C0D3001A002612AAFF02 /* MediaUpload.swift */,
+				67A0C0D4001A002612AAFF02 /* PhotoFilters.swift */,
+				67A0C0D5001A002612AAFF02 /* WallPostEditor.swift */,
 				2227A6E5F52C413CABF63FF4 /* GroupsView.swift */,
 				16CB6CF41CAA4864BDAD0C8A /* LoginView.swift */,
 				E0556D825B7041079D635C66 /* MainShellView.swift */,
@@ -241,6 +259,12 @@
 				D38A6A46648D429A9440E55F /* ComposerView.swift in Sources */,
 				42BD323A35354F6FA336FF4F /* ConversationsView.swift in Sources */,
 				D2BDEC05EDA148A5B4C80316 /* FeedView.swift in Sources */,
+				600FF111C0DE002600CAFE01 /* WallDiscussion.swift in Sources */,
+				67A0C0D1001A002612AAFF01 /* WallMedia.swift in Sources */,
+				67A0C0D2001A002612AAFF01 /* AttachmentPicker.swift in Sources */,
+				67A0C0D3001A002612AAFF01 /* MediaUpload.swift in Sources */,
+				67A0C0D4001A002612AAFF01 /* PhotoFilters.swift in Sources */,
+				67A0C0D5001A002612AAFF01 /* WallPostEditor.swift in Sources */,
 				C1E19F50636F4FC5921038BE /* GroupsView.swift in Sources */,
 				00D5064AF0124E9CAB99B712 /* LoginView.swift in Sources */,
 				E7A098D75A88418488D2B397 /* MainShellView.swift in Sources */,

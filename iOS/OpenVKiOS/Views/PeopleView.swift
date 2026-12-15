@@ -9,6 +9,8 @@ enum PeopleMode { case friends, search }
 struct PeopleView: View {
     @EnvironmentObject private var session: SessionStore
     let mode: PeopleMode
+    var ownerId: Int? = nil
+    var followers = false
     @State private var people: [OVKUser] = []
     @State private var query = ""
     @State private var isSearching = false
@@ -52,9 +54,10 @@ struct PeopleView: View {
             // OpenVK иногда возвращает из Friends.get только ID друзей. После этого
             // отдельным Users.get подтягиваем имена, аватары и статусы, чтобы в списке
             // не отображались строки вида «Пользователь #123».
+            var parameters = ["fields": "first_name,last_name,photo_200,status,screen_name", "count": "100"]
+            if let ownerId { parameters["user_id"] = String(ownerId) }
             let response: OpenVKResponse<OVKList<OVKUser>> = try await session.client.method(
-                "Friends.get",
-                query: ["fields": "first_name,last_name,photo_200,status,screen_name", "count": "100"]
+                followers ? "Users.getFollowers" : "Friends.get", query: parameters
             )
             people = await hydrateUsersIfNeeded(response.response?.items ?? [])
         } catch { session.errorText = OpenVKError.describe(error) }

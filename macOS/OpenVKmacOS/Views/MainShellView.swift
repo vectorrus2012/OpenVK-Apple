@@ -46,6 +46,7 @@ enum AppSection: String, CaseIterable, Identifiable {
 struct MainShellView: View {
     @EnvironmentObject private var session: SessionStore
     @EnvironmentObject private var audioPlayer: AudioPlaybackManager
+    @State private var profileReset = UUID()
     @State private var selection: AppSection? = .feed
     @State private var isMenuOpen = false
     // Единый флаг режима редактирования для медиа-разделов.
@@ -57,29 +58,37 @@ struct MainShellView: View {
     var body: some View {
         NavigationSplitView {
             VStack(spacing: 0) {
-                HStack(spacing: 10) {
-                    AsyncImage(url: session.currentUser?.avatarURL) { image in
-                        image.resizable().scaledToFill()
-                    } placeholder: {
-                        Image(systemName: "person.crop.circle.fill")
-                            .resizable()
-                            .foregroundStyle(.secondary)
-                    }
-                    .frame(width: 38, height: 38)
-                    .clipShape(Circle())
+                Button {
+                    selection = .profile
+                    profileReset = UUID()
+                } label: {
+                    HStack(spacing: 10) {
+                        AsyncImage(url: session.currentUser?.avatarURL) { image in
+                            image.resizable().scaledToFill()
+                        } placeholder: {
+                            Image(systemName: "person.crop.circle.fill")
+                                .resizable()
+                                .foregroundStyle(.secondary)
+                        }
+                        .frame(width: 38, height: 38)
+                        .clipShape(Circle())
 
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(session.currentUser?.displayName ?? "OpenVK")
-                            .font(.headline)
-                            .lineLimit(1)
-                        Text(session.server)
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                            .lineLimit(1)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(session.currentUser?.displayName ?? "OpenVK")
+                                .font(.headline)
+                                .lineLimit(1)
+                            Text(session.server)
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                                .lineLimit(1)
+                        }
+                        Spacer()
                     }
-                    Spacer()
+                    .padding(12)
+                    .contentShape(Rectangle())
                 }
-                .padding(12)
+                .buttonStyle(.plain)
+                .accessibilityHint("Открыть свой профиль")
 
                 List(AppSection.allCases, selection: $selection) { section in
                     Label(section.rawValue, systemImage: section.icon)
@@ -112,6 +121,8 @@ struct MainShellView: View {
                         }
                     }
             }
+            .id(selection)
+            .id(profileReset)
         }
         .onChange(of: selection) { _, newSection in
             // Режим изменения относится только к видеозаписям.

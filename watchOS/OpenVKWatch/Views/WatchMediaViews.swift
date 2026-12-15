@@ -14,6 +14,10 @@ struct WatchAudioLibraryView: View {
     @State private var isLoading = false
     @State private var isPreparingAll = false
 
+    private var localQueue: [OVKAudio] {
+        audioCache.cachedTracks.compactMap { audioCache.localURL(for: $0) != nil ? $0.audio : nil }
+    }
+
     private var visibleAudios: [OVKAudio] {
         query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
             ? audios
@@ -72,18 +76,20 @@ struct WatchAudioLibraryView: View {
                 .disabled(query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             }
 
-            if visibleAudios.isEmpty && !isLoading {
+            if visibleAudios.isEmpty && isLoading {
+                ProgressView().progressViewStyle(.circular).frame(maxWidth: .infinity).listRowBackground(Color.clear)
+            } else if visibleAudios.isEmpty {
                 Text("Аудиозаписи не найдены")
                     .foregroundStyle(.secondary)
             }
 
-            ForEach(visibleAudios) { audio in
-                WatchAudioRow(audio: audio, queue: visibleAudios)
+            let playable = session.showingSavedData ? localQueue : visibleAudios
+            ForEach(visibleAudios, id: \.offlineCacheKey) { audio in
+                WatchAudioRow(audio: audio, queue: session.showingSavedData && audioCache.isCached(audio) ? playable : visibleAudios)
             }
         }
         .navigationTitle("Аудио")
         .refreshable { await load() }
-        .watchLoading(isLoading && visibleAudios.isEmpty)
         .task {
             if audios.isEmpty { await load() }
         }
@@ -100,7 +106,8 @@ struct WatchAudioLibraryView: View {
                 )
             audios = result.response?.items ?? []
         } catch {
-            if audioCache.cachedTracks.isEmpty {
+            audios = localQueue
+            if audios.isEmpty {
                 session.errorText = OpenVKWatchError.describe(error)
             }
         }
@@ -304,7 +311,7 @@ struct WatchPhotosView: View {
                 }
                 ForEach(photos) { photo in
                     if let url = photo.bestURL {
-                        AsyncImage(url: url) { image in
+                        WatchCachedImage(url: url) { image in
                             image.resizable().scaledToFit()
                         } placeholder: {
                             ProgressView()
@@ -357,7 +364,7 @@ struct WatchVideosView: View {
             ForEach(videos) { video in
                 VStack(alignment: .leading, spacing: 5) {
                     if let previewURL = video.previewURL {
-                        AsyncImage(url: previewURL) { image in
+                        WatchCachedImage(url: previewURL) { image in
                             image.resizable().scaledToFit()
                         } placeholder: {
                             ProgressView()

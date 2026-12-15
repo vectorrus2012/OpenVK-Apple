@@ -28,7 +28,8 @@ struct WatchCachedAudio: Codable, Identifiable, Hashable {
             artist: artist,
             title: title,
             url: nil,
-            duration: duration
+            duration: duration,
+            cacheKey: cacheKey
         )
     }
 }

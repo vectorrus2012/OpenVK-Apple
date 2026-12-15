@@ -20,6 +20,7 @@ struct WatchRelayRequest: Codable {
     let method: String?
     let parameters: [String: String]
     let usePOST: Bool
+    var sessionID: String?
 
     init(
         action: WatchRelayAction,
@@ -35,10 +36,12 @@ struct WatchRelayRequest: Codable {
     }
 }
 
-struct WatchRelaySessionSnapshot: Codable {
+struct WatchRelaySessionSnapshot: Codable, Equatable {
     let isAuthorized: Bool
     let server: String
     let useHTTPS: Bool
+    // Случайный идентификатор входа. Смену аккаунта можно обнаружить без передачи токена.
+    var sessionID: String?
 }
 
 struct WatchRelayReply: Codable {
@@ -48,6 +51,8 @@ struct WatchRelayReply: Codable {
     let payload: Data?
     let session: WatchRelaySessionSnapshot?
     let errorMessage: String?
+    // Ошибка аккаунта или прав доступа не должна подменяться старым ответом.
+    var transportFailure: Bool?
 
     static func payload(_ data: Data) -> WatchRelayReply {
         WatchRelayReply(
@@ -67,12 +72,13 @@ struct WatchRelayReply: Codable {
         )
     }
 
-    static func failure(_ message: String) -> WatchRelayReply {
+    static func failure(_ message: String, transport: Bool = false) -> WatchRelayReply {
         WatchRelayReply(
             success: false,
             payload: nil,
             session: nil,
-            errorMessage: message
+            errorMessage: message,
+            transportFailure: transport
         )
     }
 }

@@ -54,6 +54,7 @@ final class SessionStore: ObservableObject {
             // Сам запрос авторизации ниже уже является реальной проверкой доступности API.
             let auth = try await OpenVKClient(server: normalizedServer, useHTTPS: useHTTPS, accessToken: nil).authorize(username: username, password: password, code: code)
             self.server = normalizedServer
+            UserDefaults.standard.set(UUID().uuidString, forKey: "ovk.relaySessionID")
             self.token = auth.accessToken
             UserDefaults.standard.set(normalizedServer, forKey: "ovk.server")
             UserDefaults.standard.set(useHTTPS, forKey: "ovk.useHTTPS")
@@ -100,6 +101,7 @@ final class SessionStore: ObservableObject {
     }
 
     func signOut() {
+        UserDefaults.standard.removeObject(forKey: "ovk.relaySessionID")
         token = nil
         currentUser = nil
         KeychainStore.delete(service: "OpenVK", account: "access_token")

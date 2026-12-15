@@ -5,6 +5,7 @@
 import SwiftUI
 
 struct WatchRootView: View {
+    @ObservedObject private var relay = WatchPhoneRelay.shared
     @EnvironmentObject private var session: WatchSessionStore
     @EnvironmentObject private var audioPlayer: WatchAudioPlayer
     @EnvironmentObject private var audioCache: WatchAudioCacheManager
@@ -12,30 +13,17 @@ struct WatchRootView: View {
 
     var body: some View {
         Group {
-            if session.isAuthorized {
+            if session.canBrowse {
                 WatchMainMenuView()
-            } else if !audioCache.cachedTracks.isEmpty {
-                // Каталог хранится на самих часах: отсутствие iPhone/интернета
-                // не должно закрывать уже загруженную музыку экраном входа.
-                NavigationStack {
-                    WatchOfflineAudioView()
-                        .toolbar {
-                            NavigationLink {
-                                WatchLoginView()
-                            } label: {
-                                Image(systemName: "person.crop.circle.badge.plus")
-                            }
-                        }
-                }
+                    .id(session.client.cacheScope)
             } else {
                 WatchLoginView()
             }
         }
-        .task {
-            await session.refreshPhoneSession()
-            if session.isAuthorized && session.currentUser == nil {
-                await session.loadCurrentUser()
-            }
+        .task(id: session.usePhoneRelay) { await session.refresh() }
+        .onChange(of: relay.isReachable) { _, reachable in
+            guard session.usePhoneRelay && reachable && session.canBrowse else { return }
+            Task { await session.refreshPhoneSession() }
         }
         .alert("OpenVK", isPresented: errorBinding) {
             Button("OK", role: .cancel) {
