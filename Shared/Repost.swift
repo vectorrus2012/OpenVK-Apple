@@ -4,24 +4,40 @@ import SwiftUI
 struct SocialSheet<Content: View>: View {
     @ViewBuilder let content: () -> Content
     var body: some View {
-        #if os(iOS)
-        NavigationView { content() }.navigationViewStyle(.stack)
-        #elseif os(macOS)
-        NavigationStack { content() }
-            .frame(minWidth: 450, idealWidth: 560, minHeight: 420, idealHeight: 580)
-        #else
-        NavigationStack { content() }
-        #endif
+        Group {
+            #if os(iOS)
+            NavigationView { content() }.navigationViewStyle(.stack)
+            #elseif os(macOS)
+            NavigationStack { content() }
+                .frame(minWidth: 450, idealWidth: 560, minHeight: 420, idealHeight: 580)
+            #else
+            NavigationStack { content() }
+            #endif
+        }
+        // Явные адаптивные цвета не зависят от подписи кнопки, открывшей окно.
+        .foregroundStyle(Color.primary)
+        .tint(Color.accentColor)
     }
 }
 
 struct RepostButton: View {
     let target: WallTarget
     var count: Int? = nil
-    var key: String? = nil
     @State private var open = false
     var body: some View {
-        Button { open = true } label: {
+        ShareActionButton(count: count) { open = true }
+            .sheet(isPresented: $open) {
+                RepostSheet(target: target, key: nil)
+            }
+    }
+}
+
+/// В просмотрщике окно принадлежит самому просмотрщику, а кнопка только передаёт нажатие.
+struct ShareActionButton: View {
+    var count: Int? = nil
+    let action: () -> Void
+    var body: some View {
+        Button(action: action) {
             HStack(spacing: 4) {
                 Image(systemName: "arrowshape.turn.up.right")
                 #if !os(watchOS)
@@ -31,13 +47,10 @@ struct RepostButton: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Поделиться")
-        .sheet(isPresented: $open) {
-            RepostSheet(target: target, key: key).foregroundStyle(.primary)
-        }
     }
 }
 
-private struct RepostSheet: View {
+struct RepostSheet: View {
     enum Scope: String, CaseIterable { case page = "Страница", group = "Сообщество", chat = "Чат" }
     @EnvironmentObject private var session: WallSession
     @Environment(\.dismiss) private var dismiss

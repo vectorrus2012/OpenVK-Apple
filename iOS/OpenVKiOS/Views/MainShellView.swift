@@ -270,6 +270,7 @@ struct LegacySideMenu: View {
 
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(session.currentUser?.displayName ?? "OpenVK")
+                                    .foregroundStyle(.white)
                                     .font(.system(size: 17, weight: .semibold))
                                     .lineLimit(1)
                                 Text(session.server)
@@ -284,9 +285,9 @@ struct LegacySideMenu: View {
                     }
                     .buttonStyle(.plain)
                     .accessibilityHint("Открыть свой профиль")
-                    AvatarButton(profileReset: $profileReset).foregroundStyle(.white.opacity(0.72))
+                    AvatarButton(profileReset: $profileReset)
                 }
-                SearchButton().foregroundStyle(.white.opacity(0.72))
+                SearchButton()
             }
             .padding(.horizontal, 16)
             .padding(.top, 54)
@@ -311,8 +312,8 @@ struct LegacySideMenu: View {
             }
         }
         .frame(maxHeight: .infinity)
+        // Белые подписи задаются внутри меню, чтобы цвет не перешёл на модальные окна.
         .background(Color.legacyMenuBackground.ignoresSafeArea())
-        .foregroundStyle(.white)
         .task {
             // Первый UI-pass использовал статические числа из референс-скриншота.
             // Теперь бейджи подтягиваются из OpenVK API и скрываются, если сервер
@@ -348,6 +349,7 @@ struct LegacySideMenu: View {
 
                 if let badge {
                     Text(badge)
+                        .foregroundStyle(.white)
                         .font(.system(size: 17, weight: .medium))
                         .padding(.horizontal, 10)
                         .frame(minHeight: 27)

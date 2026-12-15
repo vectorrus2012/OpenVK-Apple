@@ -62,6 +62,24 @@ import Foundation
         precondition(PostLocation(90.001, 12) == nil && PostLocation(0, -181) == nil)
         let docs = try decode([OVKDocument].self, #"[{"is_hidden":1},{"is_hidden":0,"is_private":true},{"is_hidden":0},{"is_public":true},{}]"#)
         precondition(docs.map(\.visiblyPublic) == [false, false, true, true, false])
+        func swipe(_ dx: CGFloat, _ dy: CGFloat, projected: CGFloat? = nil,
+                   zoom: CGFloat = 1, pinching: Bool = false) -> Bool {
+            PhotoSwipe.shouldDismiss(translation: CGSize(width: dx, height: dy),
+                                     predicted: CGSize(width: dx, height: projected ?? dy),
+                                     height: 640, zoom: zoom, pinching: pinching)
+        }
+        func page(_ dx: CGFloat, _ dy: CGFloat, projected: CGFloat? = nil) -> Int {
+            PhotoSwipe.pageStep(translation: CGSize(width: dx, height: dy),
+                                predicted: CGSize(width: projected ?? dx, height: dy), width: 390)
+        }
+        precondition(page(-135, 8) == 1 && page(125, -3) == -1)
+        precondition(page(-35, 4, projected: -204) == 1)
+        precondition(page(4, 145) == 0 && page(-120, 140) == 0 && page(20, 1) == 0)
+        precondition(swipe(4, 140) && swipe(10, -140))
+        precondition(swipe(1, 49, projected: 230))
+        precondition(!swipe(160, 85) && !swipe(140, 150))
+        precondition(!swipe(0, 20, projected: 300) && !swipe(0, 50, projected: -300))
+        precondition(!swipe(0, 180, zoom: 2.5) && !swipe(0, 180, pinching: true))
         var gallery = [photo]
         WallEvent(target: photoAddress, change: .likes(OVKCounters(count: 4, userLikes: 1))).apply(to: &gallery)
         WallEvent(target: photoAddress, change: .comments(7)).apply(to: &gallery)
@@ -94,6 +112,6 @@ import Foundation
         precondition(comments.isEmpty && posts.count == 2)
         WallEvent(target: target, change: .deleted).apply(to: &posts, owner: nil)
         precondition(posts == [other])
-        print("Проверены права автора, лайки, ответы, правки, удаление, фото, репосты, файлы и координаты.")
+        print("Проверены права автора, лайки, ответы, правки, удаление, фото, свайпы, репосты, файлы и координаты.")
     }
 }

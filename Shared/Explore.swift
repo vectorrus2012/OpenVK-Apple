@@ -1,5 +1,6 @@
 #if !os(watchOS)
 import SwiftUI
+import UniformTypeIdentifiers
 
 struct AvatarButton: View {
     @Binding var profileReset: UUID
@@ -7,11 +8,16 @@ struct AvatarButton: View {
     var body: some View {
         Button { visible = true } label: {
             Image(systemName: "camera.fill").frame(width: 44, height: 44).contentShape(Rectangle())
+                #if os(iOS)
+                .foregroundStyle(.white.opacity(0.85))
+                #else
+                .foregroundStyle(.secondary)
+                #endif
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Сменить фотографию профиля")
         .sheet(isPresented: $visible) {
-            AvatarEditor { profileReset = UUID() }.foregroundStyle(.primary)
+            AvatarEditor { profileReset = UUID() }
         }
     }
 }
@@ -22,6 +28,11 @@ private struct AvatarEditor: View {
     @AppStorage("ovk.showErrors") private var showErrors = true
     let changed: () -> Void
     @State private var picker = false
+    #if os(iOS)
+    @State private var showFiles = false
+    @State private var imported: PhotoBatch?
+    @State private var copying = false
+    #endif
     @State private var file: URL?
     @State private var preview: CGImage?
     @State private var sending = false
@@ -29,33 +40,58 @@ private struct AvatarEditor: View {
 
     var body: some View {
         SocialSheet {
-            VStack(spacing: 22) {
-                if let preview {
-                    Image(decorative: preview, scale: 1).resizable().scaledToFill()
-                        .frame(width: 200, height: 200).clipShape(Circle())
-                } else {
-                    AsyncImage(url: session.currentUser?.avatarURL) { image in image.resizable().scaledToFill() }
-                        placeholder: { Image(systemName: "person.crop.circle").resizable().foregroundStyle(.secondary) }
-                        .frame(width: 200, height: 200).clipShape(Circle())
+            ScrollView {
+                VStack(spacing: 20) {
+                    avatar
+                    VStack(spacing: 6) {
+                        Text(preview == nil ? "Выберите фотографию" : "Новое фото профиля")
+                            .font(.headline)
+                        Text(preview == nil
+                             ? "Перед сохранением можно применить фильтр и проверить результат."
+                             : "Фото профиля изменится после сохранения.")
+                            .foregroundStyle(Color.secondary).font(.subheadline)
+                            .multilineTextAlignment(.center)
+                    }
+                    VStack(spacing: 10) {
+                        #if os(iOS)
+                        sourceButton("Из медиатеки", icon: "photo.on.rectangle") { picker = true }
+                        sourceButton("Из приложения «Файлы»", icon: "folder") { showFiles = true }
+                        if copying { ProgressView("Подготовка фотографии…") }
+                        #else
+                        sourceButton("Выбрать файл на Mac", icon: "folder") { picker = true }
+                        #endif
+                    }
+                    if let error {
+                        Text(showErrors ? error : "Не удалось сменить фото")
+                            .font(.callout).foregroundStyle(Color.red)
+                    }
+                    if sending {
+                        ProgressView("Сохранение…")
+                    } else if file != nil, preview != nil {
+                        Button { Task { await save() } } label: {
+                            Text("Установить как фото профиля")
+                                .font(.headline).frame(maxWidth: .infinity, minHeight: 36)
+                        }
+                        .buttonStyle(.borderedProminent)
+                    }
                 }
-                Button { picker = true } label: {
-                    Label("Выбрать фотографию", systemImage: "photo.on.rectangle")
-                }
-                if let error { Text(showErrors ? error : "Не удалось сменить фото").font(.caption).foregroundStyle(.secondary) }
-                if sending { ProgressView() }
-                Button("Установить как фото профиля") { Task { await save() } }
-                    .buttonStyle(.borderedProminent).disabled(file == nil || preview == nil)
+                .frame(maxWidth: 380)
+                .padding(22)
+                .frame(maxWidth: .infinity)
+                .disabled(busy)
             }
-            .padding()
-            .disabled(sending)
             .navigationTitle("Фото профиля")
-            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Отмена") { dismiss() }.disabled(sending) } }
-            .importPhotos(isPresented: $picker, limit: 1) { urls in
-                guard let url = urls.first else { return }
-                file = url
-                preview = nil
-                error = nil
+            #if os(iOS)
+            .navigationBarTitleDisplayMode(.inline)
+            .fileImporter(isPresented: $showFiles, allowedContentTypes: [.image]) { result in
+                Task { await importFile(result) }
             }
+            .sheet(item: $imported) { batch in
+                PhotoFilterEditor(batch: batch, onDone: selected)
+            }
+            #endif
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Отмена") { dismiss() }.disabled(busy) } }
+            .importPhotos(isPresented: $picker, limit: 1, onDone: selected)
             .task(id: file) {
                 guard let file else { return }
                 do {
@@ -64,8 +100,82 @@ private struct AvatarEditor: View {
                 } catch { if !Task.isCancelled { self.error = error.localizedDescription } }
             }
         }
-        .interactiveDismissDisabled(sending)
+        .interactiveDismissDisabled(busy)
     }
+
+    private var busy: Bool {
+        #if os(iOS)
+        sending || copying
+        #else
+        sending
+        #endif
+    }
+
+    private var avatar: some View {
+        Group {
+            if let preview {
+                Image(decorative: preview, scale: 1).resizable().scaledToFill()
+            } else if file != nil && error == nil {
+                ProgressView()
+            } else {
+                AsyncImage(url: session.currentUser?.avatarURL) { image in
+                    image.resizable().scaledToFill()
+                } placeholder: {
+                    Image(systemName: "person.crop.circle.fill").resizable().foregroundStyle(Color.secondary)
+                }
+            }
+        }
+        .frame(width: 164, height: 164)
+        .clipShape(Circle())
+        .accessibilityLabel(preview == nil ? "Текущая фотография" : "Предпросмотр фотографии")
+    }
+
+    private func sourceButton(_ title: String, icon: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 12) {
+                Image(systemName: icon).foregroundStyle(Color.accentColor).frame(width: 24)
+                Text(title).foregroundStyle(Color.primary)
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.right").font(.caption.bold()).foregroundStyle(Color.secondary)
+            }
+            .padding(.horizontal, 14).padding(.vertical, 12)
+            .frame(minHeight: 50)
+            .background(Color.accentColor.opacity(0.12), in: RoundedRectangle(cornerRadius: 12))
+            .contentShape(Rectangle())
+        }.buttonStyle(.plain)
+    }
+
+    private func selected(_ urls: [URL]) {
+        guard let url = urls.first else { return }
+        preview = nil
+        error = nil
+        file = url
+    }
+
+    #if os(iOS)
+    // URL от «Файлов» доступен временно. Редактор и загрузчик используют собственную копию.
+    private func importFile(_ result: Result<URL, Error>) async {
+        guard !busy else { return }
+        copying = true
+        defer { copying = false }
+        do {
+            let url = try result.get()
+            let folder = OpenVKCacheMaintenance.mediaPickerTemporaryDirectory
+            let local = try await Task.detached(priority: .userInitiated) {
+                let access = url.startAccessingSecurityScopedResource()
+                defer { if access { url.stopAccessingSecurityScopedResource() } }
+                guard try url.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile == true else {
+                    throw PhotoRenderError.unreadable
+                }
+                let destination = folder.appendingPathComponent(UUID().uuidString).appendingPathExtension(url.pathExtension)
+                try FileManager.default.copyItem(at: url, to: destination)
+                return destination
+            }.value
+            imported = PhotoBatch(urls: [local])
+        } catch where (error as NSError).code == NSUserCancelledError {
+        } catch { self.error = error.localizedDescription }
+    }
+    #endif
 
     private func save() async {
         guard !sending, let file, let owner = session.currentUser?.id, owner > 0 else { return }
@@ -96,11 +206,16 @@ struct SearchButton: View {
                 Text("Поиск")
                 Spacer()
             }.padding(.horizontal, 12).frame(height: 38)
+                #if os(iOS)
+                .foregroundStyle(.white.opacity(0.9))
+                .background(Color.white.opacity(0.11), in: RoundedRectangle(cornerRadius: 7))
+                #else
                 .background(Color.primary.opacity(0.08), in: RoundedRectangle(cornerRadius: 7))
+                #endif
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .sheet(isPresented: $visible) { ExploreView().foregroundStyle(.primary) }
+        .sheet(isPresented: $visible) { ExploreView() }
     }
 }
 

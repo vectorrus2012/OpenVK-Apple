@@ -38,12 +38,15 @@ struct WallAuthors {
 
 // Единственная точка перехода располагается вне List. NavigationLink внутри
 // строки перехватывал нажатия на счётчики и вложения всей карточки.
-private final class WallNavigation: ObservableObject {
+final class WallNavigation: ObservableObject {
     enum Target {
         case author(WallAuthor)
         case discussion(OVKWallPost, Int, WallAuthor)
     }
     @Published var target: Target?
+    // Строка с миниатюрой может исчезнуть при обновлении ленты. Храним
+    // выбранное вложение на уровне списка до выхода из просмотрщика.
+    @Published var photo: OVKPhoto?
 }
 
 private struct WallNavigationModifier: ViewModifier {
@@ -79,11 +82,13 @@ private struct WallNavigationModifier: ViewModifier {
                 event.apply(to: &posts.wrappedValue, owner: owner)
             }
             #if os(iOS)
+            .fullScreenCover(item: $navigation.photo) { photo in PhotoViewer(photos: [photo]) }
             .background {
                 NavigationLink(isActive: presented) { destination } label: { EmptyView() }
                     .hidden().allowsHitTesting(false)
             }
             #else
+            .sheet(item: $navigation.photo) { photo in PhotoViewer(photos: [photo]) }
             .navigationDestination(isPresented: presented) { destination }
             #endif
     }

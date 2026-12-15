@@ -90,7 +90,7 @@ struct MainShellView: View {
                     }
                     .buttonStyle(.plain)
                     .accessibilityHint("Открыть свой профиль")
-                    AvatarButton(profileReset: $profileReset).foregroundStyle(.secondary).padding(.trailing, 4)
+                    AvatarButton(profileReset: $profileReset).padding(.trailing, 4)
                 }
                 SearchButton().padding(.horizontal, 12).padding(.bottom, 6)
 

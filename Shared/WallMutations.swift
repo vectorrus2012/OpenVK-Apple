@@ -272,3 +272,30 @@ struct PostLocation: Hashable, Decodable {
         return ["lat": String(latitude), "long": String(longitude), "place_name": label.isEmpty ? coordinates : label]
     }
 }
+
+/// Вертикальный свайп по фото в исходном масштабе. Для быстрого взмаха
+/// достаточно короткого пути, но не случайного смещения при касании.
+enum PhotoSwipe {
+    static func isVertical(_ translation: CGSize) -> Bool {
+        abs(translation.height) > 1.4 * abs(translation.width)
+    }
+
+    static func pageStep(translation: CGSize, predicted: CGSize, width: CGFloat) -> Int {
+        let dx = translation.width
+        guard width > 0, abs(dx) > abs(translation.height), abs(dx) >= 24 else { return 0 }
+        let flick = predicted.width.sign == dx.sign && abs(predicted.width) >= width * 0.45
+        guard abs(dx) >= width * 0.25 || flick else { return 0 }
+        return dx < 0 ? 1 : -1
+    }
+
+    static func shouldDismiss(translation: CGSize, predicted: CGSize,
+                              height: CGFloat, zoom: CGFloat, pinching: Bool) -> Bool {
+        guard !pinching, zoom == 1, height > 0, isVertical(translation) else { return false }
+        let distance = abs(translation.height)
+        let threshold = min(130, max(68, height * 0.16))
+        if distance >= threshold { return true }
+        return distance >= 42 && isVertical(predicted)
+            && predicted.height.sign == translation.height.sign
+            && abs(predicted.height) >= 1.5 * threshold
+    }
+}

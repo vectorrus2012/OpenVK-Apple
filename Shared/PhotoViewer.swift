@@ -68,10 +68,10 @@ struct WallRemoteImage<Content: View>: View {
 
 struct WallPhotoButton: View {
     let photo: OVKPhoto
-    @State private var selection: PhotoSelection?
+    @EnvironmentObject private var navigation: WallNavigation
 
     var body: some View {
-        Button { selection = PhotoSelection(index: 0) } label: {
+        Button { navigation.photo = photo } label: {
             if let url = photo.bestURL {
                 #if os(watchOS)
                 WatchCachedImage(url: url) { $0.resizable().scaledToFit() } placeholder: { ProgressView() }
@@ -85,8 +85,15 @@ struct WallPhotoButton: View {
         .buttonStyle(.plain)
         .clipShape(RoundedRectangle(cornerRadius: 9))
         .accessibilityLabel("Открыть фотографию")
-        .photoGallery([photo], selection: $selection)
     }
+}
+
+// Маршрут содержит неизменяемый адрес снимка. Поздние ответы о лайках и
+// комментариях не должны менять идентификатор уже открытого окна.
+private enum PhotoDialog: Identifiable, Hashable {
+    case comments(WallTarget)
+    case share(WallTarget, key: String?)
+    var id: Self { self }
 }
 
 struct PhotoViewer: View {
@@ -94,6 +101,8 @@ struct PhotoViewer: View {
     @Environment(\.dismiss) private var dismiss
     @State private var photos: [OVKPhoto]
     @State private var index: Int
+    @State private var dialog: PhotoDialog?
+    @State private var pendingCommentCount: WallEvent?
     private let avatarURL: URL?
     #if !os(watchOS)
     @State private var filterBatch: PhotoBatch?
@@ -121,6 +130,17 @@ struct PhotoViewer: View {
                 Spacer(minLength: 0)
                 if photos.count > 1 {
                     Text("\(index + 1) / \(photos.count)").font(.caption.monospacedDigit())
+                        #if os(iOS)
+                        .accessibilityLabel("Фотография")
+                        .accessibilityValue("\(index + 1) из \(photos.count)")
+                        .accessibilityAdjustableAction { direction in
+                            switch direction {
+                            case .increment where index + 1 < photos.count: index += 1
+                            case .decrement where index > 0: index -= 1
+                            default: break
+                            }
+                        }
+                        #endif
                     Spacer(minLength: 0)
                 }
                 if let photo = current, let target = photo.wallTarget,
@@ -140,16 +160,7 @@ struct PhotoViewer: View {
             .padding(.vertical, 4)
             .buttonStyle(.plain)
             #if os(iOS)
-            if photos.count > 1 {
-                TabView(selection: $index) {
-                    ForEach(photos.indices, id: \.self) { position in
-                        ZoomPhoto(url: photos[position].bestURL).tag(position)
-                    }
-                }
-                .tabViewStyle(.page(indexDisplayMode: .never))
-            } else {
-                ZoomPhoto(url: current?.bestURL ?? avatarURL)
-            }
+            ZoomPhoto(photos: photos, index: $index, avatarURL: avatarURL, onSwipeExit: closeBySwipe)
             #else
             ZoomPhoto(url: current?.bestURL ?? avatarURL).id(current?.bestURL)
             #endif
@@ -159,7 +170,8 @@ struct PhotoViewer: View {
                 }.frame(maxHeight: 66).padding(.horizontal, 12)
             }
             if let photo = current, let target = photo.wallTarget {
-                PhotoActions(photo: photo, target: target).id(target)
+                PhotoActions(photo: photo, target: target) { dialog = $0 }
+                    .id(target)
             }
             #if !os(iOS)
             if photos.count > 1 {
@@ -180,8 +192,18 @@ struct PhotoViewer: View {
         #if os(macOS)
         .frame(minWidth: 480, idealWidth: 820, minHeight: 400, idealHeight: 680)
         #endif
+        .sheet(item: $dialog, onDismiss: publishCommentCount) { choice in
+            switch choice {
+            case .comments(let target):
+                PhotoDiscussion(target: target) { count in
+                    pendingCommentCount = WallEvent(target: target, change: .comments(count))
+                }
+            case .share(let target, let key):
+                RepostSheet(target: target, key: key)
+            }
+        }
         .onReceive(session.wallEvents) { event in
-            guard event.target.kind == .photo, !photos.isEmpty else { return }
+            guard event.target.kind == .photo, photos.contains(where: { $0.wallTarget == event.target }) else { return }
             let old = index
             let deletedBefore = photos.firstIndex { $0.wallTarget == event.target }.map { $0 < old } ?? false
             let previousCount = photos.count
@@ -218,6 +240,21 @@ struct PhotoViewer: View {
         #endif
     }
 
+    // Передаём итог в альбом и ленту после закрытия диалога, когда перестроение
+    // родительского списка уже не может прервать ввод комментария.
+    private func publishCommentCount() {
+        guard let update = pendingCommentCount else { return }
+        pendingCommentCount = nil
+        session.wallEvents.send(update)
+    }
+
+    #if os(iOS)
+    private func closeBySwipe() {
+        guard dialog == nil, !preparing, filterBatch == nil else { return }
+        dismiss()
+    }
+    #endif
+
     #if !os(watchOS)
     private func openFilters(_ url: URL) async {
         guard !preparing else { return }
@@ -248,13 +285,22 @@ struct PhotoViewer: View {
 }
 
 private struct ZoomPhoto: View {
+    #if os(iOS)
+    let photos: [OVKPhoto]
+    @Binding var index: Int
+    let avatarURL: URL?
+    let onSwipeExit: () -> Void
+    @GestureState(resetTransaction: Transaction(animation: .easeOut(duration: 0.18)))
+        private var drag: CGSize = .zero
+    #else
     let url: URL?
+    @GestureState private var drag: CGSize = .zero
+    #endif
     @State private var zoom: CGFloat = 1
     @State private var offset: CGSize = .zero
-    @GestureState private var drag: CGSize = .zero
     #if !os(watchOS)
-    @GestureState private var pinch: CGFloat = 1
-    private var magnification: CGFloat { min(max(1, zoom * pinch), 6) }
+    @GestureState private var pinch: CGFloat?
+    private var magnification: CGFloat { min(max(1, zoom * (pinch ?? 1)), 6) }
     #else
     private var magnification: CGFloat { zoom }
     #endif
@@ -263,6 +309,9 @@ private struct ZoomPhoto: View {
         GeometryReader { area in
             ZStack {
                 Color.black
+                #if os(iOS)
+                pages(size: area.size)
+                #else
                 if let url {
                     #if os(watchOS)
                     WatchCachedImage(url: url) { image in
@@ -274,6 +323,7 @@ private struct ZoomPhoto: View {
                     }
                     #endif
                 }
+                #endif
             }
             .frame(width: area.size.width, height: area.size.height)
             .clipped()
@@ -284,9 +334,65 @@ private struct ZoomPhoto: View {
                 .updating($pinch) { value, state, _ in state = value }
                 .onEnded { value in setZoom(zoom * value) })
             #endif
+            #if os(iOS)
+            // Один жест различает перемещение, выход и перелистывание. У вложенного
+            // TabView свой распознаватель конкурировал с перетаскиванием фотографии.
+            .simultaneousGesture(DragGesture(minimumDistance: 12, coordinateSpace: .global)
+                .updating($drag) { value, state, _ in
+                    if pinch == nil { state = value.translation }
+                }
+                .onEnded { value in
+                    guard pinch == nil else { return }
+                    if zoom > 1 {
+                        offset = clamped(offset, plus: value.translation, size: area.size)
+                    } else if PhotoSwipe.shouldDismiss(translation: value.translation,
+                                                       predicted: value.predictedEndTranslation,
+                                                       height: area.size.height, zoom: zoom, pinching: false) {
+                        onSwipeExit()
+                    } else {
+                        let step = PhotoSwipe.pageStep(translation: value.translation,
+                                                       predicted: value.predictedEndTranslation, width: area.size.width)
+                        if step != 0 { move(step) }
+                    }
+                })
+            .onChange(of: index) { _ in setZoom(1) }
+            #endif
         }
     }
 
+    #if os(iOS)
+    private func move(_ step: Int) {
+        guard photos.indices.contains(index + step) else { return }
+        withAnimation(.easeOut(duration: 0.2)) { index += step }
+    }
+
+    // Держим в памяти только текущий снимок и его ближайших соседей.
+    // Для аватара без объекта OVKPhoto остаётся единственная страница с URL.
+    private func pages(size: CGSize) -> some View {
+        let start = max(0, index - 1)
+        let end = min(max(1, photos.count), index + 2)
+        let sliding = zoom == 1 && pinch == nil
+        let vertical = PhotoSwipe.isVertical(drag)
+        let atEdge = (drag.width > 0 && index == 0) || (drag.width < 0 && index >= photos.count - 1)
+        let dx = sliding && !vertical ? drag.width * (atEdge ? 0.2 : 1) : 0
+        let dy = sliding && vertical ? drag.height : 0
+        return ForEach(start..<max(start, end), id: \.self) { position in
+            let active = position == index
+            let source = photos.indices.contains(position) ? (photos[position].bestURL ?? avatarURL) : avatarURL
+            WallRemoteImage(url: source, maxPixel: 4096, retry: true) { image in
+                image.resizable().scaledToFit()
+                    .frame(width: size.width, height: size.height)
+                    .scaleEffect(active ? magnification : 1)
+                    .offset(active && zoom > 1 ? clamped(offset, plus: drag, size: size) : .zero)
+            }
+            .frame(width: size.width, height: size.height)
+            .clipped()
+            .offset(x: CGFloat(position - index) * (size.width + 12) + dx, y: dy)
+            .allowsHitTesting(active)
+            .accessibilityHidden(!active)
+        }
+    }
+    #else
     private func surface(_ image: Image, size: CGSize) -> some View {
         let shifted = clamped(offset, plus: drag, size: size)
         return image.resizable().scaledToFit()
@@ -298,6 +404,7 @@ private struct ZoomPhoto: View {
                 .onEnded { value in offset = clamped(offset, plus: value.translation, size: size) },
                 including: zoom > 1 ? .all : .none)
     }
+    #endif
 
     private func setZoom(_ value: CGFloat) {
         zoom = min(max(1, value), 6)
@@ -316,24 +423,23 @@ private struct PhotoActions: View {
     @EnvironmentObject private var session: WallSession
     let photo: OVKPhoto
     let target: WallTarget
-    @State private var comments = false
+    let present: (PhotoDialog) -> Void
+    @State private var displayedLikes: OVKCounters?
+    @State private var displayedComments: Int?
     @State private var refreshing = true
 
     var body: some View {
         HStack(spacing: 4) {
-            Button { comments = true } label: {
-                Label(photo.comments?.count.map(String.init) ?? "", systemImage: "bubble.left")
+            Button { present(.comments(target)) } label: {
+                Label((displayedComments ?? photo.comments?.count).map(String.init) ?? "", systemImage: "bubble.left")
                     .frame(minWidth: 32, minHeight: 36)
             }
             .accessibilityLabel("Комментарии к фотографии")
             .buttonStyle(.plain)
-            .sheet(isPresented: $comments) {
-                PhotoDiscussion(target: target).foregroundStyle(.primary)
-            }
             Spacer(minLength: 0)
-            RepostButton(target: target, key: photo.accessKey)
+            ShareActionButton { present(.share(target, key: photo.accessKey)) }
             Spacer(minLength: 0)
-            WallLikeButton(target: target, likes: photo.likes).disabled(refreshing)
+            WallLikeButton(target: target, likes: displayedLikes ?? photo.likes).disabled(refreshing)
         }
         #if os(watchOS)
         .font(.caption2)
@@ -343,12 +449,16 @@ private struct PhotoActions: View {
         #endif
         .task { await refresh() }
         .onReceive(session.wallEvents) { event in
-            if event.target == target, case .comments = event.change { commentsChanged = true }
+            guard event.target == target else { return }
+            switch event.change {
+            case .comments(let count): displayedComments = count
+            case .likes(let likes): displayedLikes = likes
+            default: break
+            }
         }
     }
 
-    @State private var commentsChanged = false
-
+    // Чтение счётчиков обновляет только эту панель, без рассылки изменений по всей ленте.
     // В некоторых версиях Photos.getById поле user_likes всегда равно нулю.
     private func refresh() async {
         struct LikeStatus: Decodable { let liked: Int }
@@ -359,16 +469,14 @@ private struct PhotoActions: View {
         let result: OpenVKResponse<OVKList<OVKPhoto>>? = try? await session.client.method("Photos.getById", query: query)
         let item = result?.response?.items?.first { $0.wallTarget == target }
         guard !Task.isCancelled else { return }
-        if !commentsChanged, let count = item?.comments?.count {
-            session.wallEvents.send(WallEvent(target: target, change: .comments(count)))
-        }
+        if displayedComments == nil { displayedComments = item?.comments?.count }
         var state = target.likeForm
         if let uid = session.currentUser?.id { state["user_id"] = String(uid) }
         let status: OpenVKResponse<LikeStatus>? = try? await session.client.method("Likes.isLiked", query: state)
         guard !Task.isCancelled else { return }
         let count = item?.likes?.count ?? photo.likes?.count
         let liked = status?.response?.liked ?? item?.likes?.userLikes ?? photo.likes?.userLikes
-        session.wallEvents.send(WallEvent(target: target, change: .likes(OVKCounters(count: count, userLikes: liked))))
+        if displayedLikes == nil { displayedLikes = OVKCounters(count: count, userLikes: liked) }
     }
 }
 
@@ -377,6 +485,7 @@ private struct PhotoDiscussion: View {
     @Environment(\.dismiss) private var dismiss
     @AppStorage("ovk.showErrors") private var showErrors = true
     let target: WallTarget
+    let onCount: (Int) -> Void
     @State private var draft = ""
     @State private var items: [OVKWallPost] = []
     @State private var authors = WallAuthors()
@@ -457,7 +566,7 @@ private struct PhotoDiscussion: View {
             items += added
             offset = start + batch.count
             more = !added.isEmpty && (page.count.map { $0 > offset } ?? (batch.count == 30))
-            if let total = page.count { session.wallEvents.send(WallEvent(target: target, change: .comments(total))) }
+            if let total = page.count { onCount(total) }
         } catch { if !Task.isCancelled { failure = WallError.describe(error) } }
     }
 

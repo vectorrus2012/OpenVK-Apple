@@ -114,7 +114,7 @@ private func profilePlural(_ count: Int, _ one: String, _ few: String, _ many: S
 }
 
 private enum ProfileSheet: String, Identifiable {
-    case info, share, message, post, photo, place, avatar
+    case info, share, message, post, photo, place
     var id: String { rawValue }
 }
 
@@ -135,6 +135,7 @@ struct UserProfileView: View {
     @State private var photos: [OVKPhoto] = []
     @State private var photoCount: Int?
     @State private var photoSelection: PhotoSelection?
+    @State private var viewingAvatar = false
     @State private var sheet: ProfileSheet?
     @State private var friendStatus: Int?
     @State private var addingFriend = false
@@ -204,6 +205,16 @@ struct UserProfileView: View {
             if let total = photoCount, photos.count < previous { photoCount = max(0, total - 1) }
         }
         .photoGallery(photos, selection: $photoSelection)
+        .fullScreenCover(isPresented: $viewingAvatar) {
+            let url = person.avatarURL ?? user.avatarURL
+            // Только точное совпадение адреса даёт право связать аватар с объектом фото.
+            let match = photos.first { photo in
+                guard let url, photo.ownerId == person.id else { return false }
+                let candidates = [photo.photo604, photo.photo807, photo.photo1280, photo.photo2560]
+                return candidates.contains(url.absoluteString) || photo.sizes?.contains { $0.url == url.absoluteString } == true
+            }
+            PhotoViewer(photos: match.map { [$0] } ?? [], avatarURL: url)
+        }
         .sheet(item: $sheet) { content in sheetContent(content) }
         .task { if !hasLoaded { await reload() } }
     }
@@ -228,7 +239,7 @@ struct UserProfileView: View {
     }
 
     private func avatar(side: CGFloat, round: Bool) -> some View {
-        Button { sheet = .avatar } label: {
+        Button { viewingAvatar = true } label: {
             AsyncImage(url: person.avatarURL ?? user.avatarURL) { image in
                 image.resizable().scaledToFill()
             } placeholder: {
@@ -432,15 +443,6 @@ struct UserProfileView: View {
             ProfileMessageView(user: person)
         case .share:
             if let url = profileURL { ProfileShare(url: url) }
-        case .avatar:
-            let url = person.avatarURL ?? user.avatarURL
-            // Только точное совпадение адреса даёт право связать аватар с объектом фото.
-            let match = photos.first { photo in
-                guard let url, photo.ownerId == person.id else { return false }
-                let candidates = [photo.photo604, photo.photo807, photo.photo1280, photo.photo2560]
-                return candidates.contains(url.absoluteString) || photo.sizes?.contains { $0.url == url.absoluteString } == true
-            }
-            PhotoViewer(photos: match.map { [$0] } ?? [], avatarURL: url)
         case .info:
             ProfileDirectory(user: person) {
                 Text(person.displayName).font(.headline)
