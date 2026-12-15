@@ -27,6 +27,9 @@ targets:
       - path: ../Shared/WatchRelayProtocol.swift
       - path: ../Shared/WallDiscussion.swift
       - path: ../Shared/WallMedia.swift
+      - path: ../Shared/WallMutations.swift
+      - path: ../Shared/WallControls.swift
+      - path: ../Shared/PhotoViewer.swift
       - path: ../Shared/AttachmentPicker.swift
       - path: ../Shared/MediaUpload.swift
       - path: ../Shared/PhotoFilters.swift
@@ -59,6 +62,9 @@ targets:
       - path: ../Shared/WatchRelayProtocol.swift
       - path: ../Shared/WallDiscussion.swift
       - path: ../Shared/WallMedia.swift
+      - path: ../Shared/WallMutations.swift
+      - path: ../Shared/WallControls.swift
+      - path: ../Shared/PhotoViewer.swift
       - path: ../Shared/AttachmentPicker.swift
     resources:
       - path: ../watchOS/OpenVKWatch/Resources/Assets.xcassets

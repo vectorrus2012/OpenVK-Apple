@@ -114,7 +114,7 @@ private func profilePlural(_ count: Int, _ one: String, _ few: String, _ many: S
 }
 
 private enum ProfileSheet: String, Identifiable {
-    case info, share, message, post, photo, place, gallery, avatar
+    case info, share, message, post, photo, place, avatar
     var id: String { rawValue }
 }
 
@@ -132,9 +132,9 @@ struct UserProfileView: View {
     @State private var isLoading = false
     @State private var ownerOnly = false
     @State private var wallRequest = UUID()
-    @State private var photos: [URL] = []
+    @State private var photos: [OVKPhoto] = []
     @State private var photoCount: Int?
-    @State private var photoIndex = 0
+    @State private var photoSelection: PhotoSelection?
     @State private var sheet: ProfileSheet?
     @State private var friendStatus: Int?
     @State private var addingFriend = false
@@ -180,8 +180,8 @@ struct UserProfileView: View {
                                 Text("Нет доступных записей").foregroundStyle(.secondary).padding()
                             }
                             ForEach(posts, id: \.timelineID) { post in
-                                PostCardView(post: post, author: authors.author(post, owner: .user(person)),
-                                             wallOwner: user.id, likeAction: { await toggleLike(post) })
+                                WallPostCard(post: post, author: authors.author(post, owner: .user(person)),
+                                             wallOwner: user.id)
                                     .padding(.horizontal, wide ? 14 : 9)
                                     .background(Color(.systemBackground))
                                     .cornerRadius(wide ? 7 : 0)
@@ -196,7 +196,14 @@ struct UserProfileView: View {
         }
         .background(Color.legacyBackground)
         .navigationBarHidden(true)
-        .wallNavigation()
+        .wallNavigation(posts: $posts, owner: user.id)
+        .onReceive(session.wallEvents) { event in
+            guard event.target.kind == .photo else { return }
+            let previous = photos.count
+            event.apply(to: &photos)
+            if let total = photoCount, photos.count < previous { photoCount = max(0, total - 1) }
+        }
+        .photoGallery(photos, selection: $photoSelection)
         .sheet(item: $sheet) { content in sheetContent(content) }
         .task { if !hasLoaded { await reload() } }
     }
@@ -313,8 +320,7 @@ struct UserProfileView: View {
         }
         if let n = photoCount ?? counts["photos"] {
             Button {
-                photoIndex = 0
-                sheet = .gallery
+                photoSelection = PhotoSelection(index: 0)
             } label: { counter(n, "фото", vertical) }
             .disabled(photos.isEmpty)
         }
@@ -348,8 +354,7 @@ struct UserProfileView: View {
         VStack(spacing: 6) {
             Divider()
             Button {
-                photoIndex = 0
-                sheet = .gallery
+                photoSelection = PhotoSelection(index: 0)
             } label: {
                 HStack {
                     let n = photoCount ?? counts["photos"] ?? photos.count
@@ -362,12 +367,11 @@ struct UserProfileView: View {
                 LazyHStack(spacing: 4) {
                     ForEach(photos.indices, id: \.self) { index in
                         Button {
-                            photoIndex = index
-                            sheet = .gallery
+                            photoSelection = PhotoSelection(index: index)
                         } label: {
-                            AsyncImage(url: photos[index]) { image in
+                            WallRemoteImage(url: photos[index].bestURL, maxPixel: 340) { image in
                                 image.resizable().scaledToFill()
-                            } placeholder: { Color(.systemGray5) }
+                            }
                             .frame(width: wide ? 96 : 60, height: wide ? 96 : 60)
                             .clipped()
                         }
@@ -428,24 +432,15 @@ struct UserProfileView: View {
             ProfileMessageView(user: person)
         case .share:
             if let url = profileURL { ProfileShare(url: url) }
-        case .avatar, .gallery:
-            let source = content == .avatar ? [person.avatarURL ?? user.avatarURL].compactMap { $0 } : photos
-            NavigationView {
-                TabView(selection: content == .avatar ? .constant(0) : $photoIndex) {
-                    ForEach(source.indices, id: \.self) { index in
-                        AsyncImage(url: source[index]) { phase in
-                            if let image = phase.image { image.resizable().scaledToFit() }
-                            else if phase.error != nil { Text("Фото недоступно").foregroundStyle(.white) }
-                            else { ProgressView().tint(.white) }
-                        }.tag(index)
-                    }
-                }
-                .tabViewStyle(.page(indexDisplayMode: .never))
-                .background(Color.black)
-                .navigationTitle(content == .avatar ? person.displayName : "\(photoIndex + 1) из \(source.count)")
-                .navigationBarTitleDisplayMode(.inline)
-                .toolbar { Button("Готово") { sheet = nil } }
-            }.navigationViewStyle(.stack)
+        case .avatar:
+            let url = person.avatarURL ?? user.avatarURL
+            // Только точное совпадение адреса даёт право связать аватар с объектом фото.
+            let match = photos.first { photo in
+                guard let url, photo.ownerId == person.id else { return false }
+                let candidates = [photo.photo604, photo.photo807, photo.photo1280, photo.photo2560]
+                return candidates.contains(url.absoluteString) || photo.sizes?.contains { $0.url == url.absoluteString } == true
+            }
+            PhotoViewer(photos: match.map { [$0] } ?? [], avatarURL: url)
         case .info:
             NavigationView {
                 List {
@@ -492,7 +487,7 @@ struct UserProfileView: View {
             guard !Task.isCancelled else { return }
             if let result: OpenVKResponse<OVKList<OVKPhoto>> = try? await session.client.method(method, query: query),
                let page = result.response {
-                photos = (page.items ?? []).compactMap(\.bestURL)
+                photos = (page.items ?? []).filter { $0.bestURL != nil }
                 photoCount = page.count
                 return
             }
@@ -533,20 +528,6 @@ struct UserProfileView: View {
         } catch { session.errorText = OpenVKError.describe(error) }
     }
 
-    private func toggleLike(_ post: OVKWallPost) async {
-        guard let owner = post.wallOwner(user.id) else { return }
-        do {
-            let liked = post.likes?.userLikes == 1
-            let method = liked ? "Likes.delete" : "Likes.add"
-            let _: OpenVKResponse<OVKCounters> = try await session.client.method(
-                method,
-                query: ["type": "post", "owner_id": "\(owner)", "item_id": "\(post.id)"]
-            )
-            await loadWall()
-        } catch {
-            session.errorText = OpenVKError.describe(error)
-        }
-    }
 
 }
 
@@ -657,11 +638,10 @@ struct GroupProfileView: View {
                         .foregroundStyle(.secondary)
                 } else {
                     ForEach(posts, id: \.timelineID) { post in
-                        PostCardView(
+                        WallPostCard(
                             post: post,
                             author: authors.author(post, owner: .group(group)),
-                            wallOwner: -group.id,
-                            likeAction: { await toggleLike(post) }
+                            wallOwner: -group.id
                         )
                     }
                 }
@@ -670,7 +650,7 @@ struct GroupProfileView: View {
         .listStyle(.insetGrouped)
         .navigationTitle(group.title)
         .navigationBarTitleDisplayMode(.inline)
-        .wallNavigation()
+        .wallNavigation(posts: $posts, owner: -group.id)
         .refreshable { await loadWall() }
         .task { if posts.isEmpty { await loadWall() } }
     }
@@ -691,20 +671,6 @@ struct GroupProfileView: View {
         }
     }
 
-    private func toggleLike(_ post: OVKWallPost) async {
-        guard let owner = post.wallOwner(-group.id) else { return }
-        do {
-            let liked = post.likes?.userLikes == 1
-            let method = liked ? "Likes.delete" : "Likes.add"
-            let _: OpenVKResponse<OVKCounters> = try await session.client.method(
-                method,
-                query: ["type": "post", "owner_id": "\(owner)", "item_id": "\(post.id)"]
-            )
-            await loadWall()
-        } catch {
-            session.errorText = OpenVKError.describe(error)
-        }
-    }
 
     private func openVKURL(path: String) -> URL? {
         let scheme = session.client.useHTTPS ? "https" : "http"

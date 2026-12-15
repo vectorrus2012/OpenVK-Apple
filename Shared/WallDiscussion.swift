@@ -17,16 +17,6 @@ typealias WallMediaView = AttachmentView
 typealias WallError = OpenVKError
 #endif
 
-extension OVKWallPost {
-    // Номер записи уникален только внутри стены. У гостевой записи from_id
-    // определяет профиль автора, но никогда не заменяет владельца стены.
-    var timelineID: String { "\(ownerId ?? sourceId ?? 0)_\(id)" }
-
-    func wallOwner(_ context: Int?) -> Int? {
-        [ownerId, sourceId, context].compactMap { $0 }.first { $0 != 0 }
-    }
-}
-
 struct WallAuthors {
     private var authors: [Int: WallAuthor] = [:]
 
@@ -51,13 +41,16 @@ struct WallAuthors {
 private final class WallNavigation: ObservableObject {
     enum Target {
         case author(WallAuthor)
-        case discussion(OVKWallPost, Int, Binding<Int?>)
+        case discussion(OVKWallPost, Int, WallAuthor)
     }
     @Published var target: Target?
 }
 
 private struct WallNavigationModifier: ViewModifier {
+    @EnvironmentObject private var session: WallSession
     @StateObject private var navigation = WallNavigation()
+    let posts: Binding<[OVKWallPost]>?
+    let owner: Int?
 
     private var presented: Binding<Bool> {
         Binding(get: { navigation.target != nil }, set: { if !$0 { navigation.target = nil } })
@@ -72,8 +65,8 @@ private struct WallNavigationModifier: ViewModifier {
             case .fallback(let id): WallProfileLookup(id: id)
             case .unknown: EmptyView()
             }
-        case .discussion(let post, let owner, let count):
-            WallDiscussion(post: post, owner: owner, count: count)
+        case .discussion(let post, let owner, let author):
+            WallDiscussion(post: post, owner: owner, author: author)
         case nil: EmptyView()
         }
     }
@@ -81,6 +74,10 @@ private struct WallNavigationModifier: ViewModifier {
     func body(content: Content) -> some View {
         content
             .environmentObject(navigation)
+            .onReceive(session.wallEvents) { event in
+                guard let posts, event.target.kind != .comment else { return }
+                event.apply(to: &posts.wrappedValue, owner: owner)
+            }
             #if os(iOS)
             .background {
                 NavigationLink(isActive: presented) { destination } label: { EmptyView() }
@@ -93,7 +90,9 @@ private struct WallNavigationModifier: ViewModifier {
 }
 
 extension View {
-    func wallNavigation() -> some View { modifier(WallNavigationModifier()) }
+    func wallNavigation(posts: Binding<[OVKWallPost]>? = nil, owner: Int? = nil) -> some View {
+        modifier(WallNavigationModifier(posts: posts, owner: owner))
+    }
 }
 
 /// Некоторые серверы возвращают только ID автора без массива profiles.
@@ -168,15 +167,15 @@ struct WallCommentsButton: View {
     @EnvironmentObject private var navigation: WallNavigation
     let post: OVKWallPost
     let owner: Int?
-    @State private var updatedCount: Int?
+    let author: WallAuthor
 
     var body: some View {
         Button {
             if let id = post.wallOwner(owner) {
-                navigation.target = .discussion(post, id, $updatedCount)
+                navigation.target = .discussion(post, id, author)
             }
         } label: {
-            Label(String(updatedCount ?? post.comments?.count ?? 0), systemImage: "bubble.left.fill")
+            Label(String(post.comments?.count ?? 0), systemImage: "bubble.left.fill")
                 .padding(.horizontal, 8).padding(.vertical, 5)
                 .background(Color.secondary.opacity(0.12), in: RoundedRectangle(cornerRadius: 4))
                 .frame(minHeight: 32)
@@ -184,20 +183,19 @@ struct WallCommentsButton: View {
         }
         .buttonStyle(.plain)
         .disabled(post.wallOwner(owner) == nil)
-        .accessibilityLabel("Комментарии, \(updatedCount ?? post.comments?.count ?? 0)")
-        #if os(iOS)
-        .onChange(of: post.comments?.count) { _ in updatedCount = nil }
-        #else
-        .onChange(of: post.comments?.count) { _, _ in updatedCount = nil }
-        #endif
+        .accessibilityLabel("Комментарии, \(post.comments?.count ?? 0)")
     }
 }
 
-private struct WallDiscussion: View {
+struct WallDiscussion: View {
     @EnvironmentObject private var session: WallSession
-    let post: OVKWallPost
+    @Environment(\.dismiss) private var dismiss
+    @State var post: OVKWallPost
     let owner: Int
-    @Binding var count: Int?
+    let author: WallAuthor
+    @State private var replyTo: OVKWallPost?
+    @FocusState private var writingComment: Bool
+    private var target: WallTarget { WallTarget(kind: .post, owner: owner, id: post.id) }
     @State private var comments: [OVKWallPost] = []
     @State private var authors = WallAuthors()
     @State private var offset = 0
@@ -209,7 +207,6 @@ private struct WallDiscussion: View {
     @State private var attachments = WallDraft()
     #if os(iOS)
     @State private var showingAttachments = false
-    @FocusState private var writingComment: Bool
     #endif
     @State private var sentVideos: Set<Int> = []
     @State private var videos: [Int: [OVKAttachment]] = [:]
@@ -218,50 +215,69 @@ private struct WallDiscussion: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            List {
-                if let text = post.text, !text.isEmpty {
-                    Text(text).font(.subheadline).lineLimit(4)
-                }
-                #if os(watchOS)
-                editor
-                #endif
-                if comments.isEmpty && !loading && !failed {
-                    Text("Комментариев пока нет").foregroundStyle(.secondary)
-                }
-                ForEach(comments) { item in
-                    VStack(alignment: .leading, spacing: 5) {
-                        WallAuthorButton(author: authors.author(item), date: item.date)
-                        if let text = item.text, !text.isEmpty { Text(text) }
-                        ForEach(item.attachments ?? [], id: \.self) { WallMediaView(attachment: $0) }
-                        if !hasVideo(item) {
-                            ForEach(videos[item.id] ?? [], id: \.self) { WallMediaView(attachment: $0) }
-                        }
+            ScrollViewReader { reader in
+                List {
+                    WallPostCard(post: post, author: author, wallOwner: owner) {
+                        beginReply(to: nil, reader: reader)
                     }
-                    .padding(.vertical, 4)
-                    .task(id: item.id) {
-                        let empty = (item.text ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-                            && (item.attachments ?? []).isEmpty
-                        if (sentVideos.contains(item.id) || empty) && videos[item.id] == nil {
-                            await recoverVideo(item)
-                        }
-                    }
-                    #if !os(watchOS)
-                    .contextMenu {
-                        Button("Проверить вложения") { Task { await recoverVideo(item, manual: true) } }
-                    }
+                    #if os(watchOS)
+                    editor.id("editor")
                     #endif
-                }
-                if loading {
-                    ProgressView().frame(maxWidth: .infinity)
-                } else if failed || hasMore {
-                    Button(failed ? "Повторить загрузку" : "Ещё комментарии") {
-                        Task { await load(reset: failed && comments.isEmpty) }
+                    if comments.isEmpty && !loading && !failed {
+                        Text("Комментариев пока нет").foregroundStyle(.secondary)
+                    }
+                    ForEach(comments) { item in
+                        VStack(alignment: .leading, spacing: 5) {
+                            let address = target.comment(item.id)
+                            HStack(spacing: 4) {
+                                WallAuthorButton(author: authors.author(item), date: item.date)
+                                Spacer(minLength: 0)
+                                WallActionsButton(target: address, author: item.fromId, text: item.text ?? "")
+                            }
+                            if let reply = item.replyToID, reply > 0 {
+                                quote(reply, userID: item.replyToUserID, reader: reader)
+                            }
+                            if let text = item.text, !text.isEmpty { Text(text) }
+                            ForEach(item.attachments ?? [], id: \.self) { WallMediaView(attachment: $0) }
+                            if !hasVideo(item) {
+                                ForEach(videos[item.id] ?? [], id: \.self) { WallMediaView(attachment: $0) }
+                            }
+                            HStack {
+                                Button("Ответить") { beginReply(to: item, reader: reader) }
+                                    .buttonStyle(.plain)
+                                    .foregroundStyle(Color.accentColor)
+                                    .disabled(sending)
+                                Spacer()
+                                WallLikeButton(target: address, likes: item.likes)
+                            }.font(.caption)
+                        }
+                        .padding(.vertical, 4)
+                        .id(item.id)
+                        .task(id: item.id) {
+                            let empty = (item.text ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                                && (item.attachments ?? []).isEmpty
+                            if (sentVideos.contains(item.id) || empty) && videos[item.id] == nil {
+                                await recoverVideo(item)
+                            }
+                        }
+                        #if !os(watchOS)
+                        .contextMenu {
+                            Button("Проверить вложения") { Task { await recoverVideo(item, manual: true) } }
+                        }
+                        #endif
+                    }
+                    if loading {
+                        ProgressView().frame(maxWidth: .infinity)
+                    } else if failed || hasMore {
+                        Button(failed ? "Повторить загрузку" : "Ещё комментарии") {
+                            Task { await load(reset: failed && comments.isEmpty) }
+                        }
                     }
                 }
+                #if !os(watchOS)
+                .listStyle(.plain)
+                #endif
             }
-            #if !os(watchOS)
-            .listStyle(.plain)
-            #endif
             #if !os(watchOS)
             Divider()
             editor.padding(10)
@@ -276,12 +292,73 @@ private struct WallDiscussion: View {
         .navigationBarTitleDisplayMode(.inline)
         #endif
         .wallNavigation()
+        .onReceive(session.wallEvents, perform: apply)
         .refreshable { await load(reset: true) }
         .task { if comments.isEmpty { await load(reset: true) } }
     }
 
+    private func beginReply(to comment: OVKWallPost?, reader: ScrollViewProxy) {
+        guard !sending else { return }
+        replyTo = comment
+        #if os(watchOS)
+        withAnimation { reader.scrollTo("editor", anchor: .top) }
+        #else
+        writingComment = true
+        #endif
+    }
+
+    private func quote(_ id: Int, userID: Int?, reader: ScrollViewProxy) -> some View {
+        let parent = comments.first { $0.id == id }
+        let name = parent.map { authors.author($0).name } ?? userID.map { "Автор #\($0)" } ?? "Комментарий #\(id)"
+        return Button {
+            withAnimation { reader.scrollTo(id, anchor: .center) }
+        } label: {
+            Label(name + (parent?.text.map { " · " + $0 } ?? ""), systemImage: "arrowshape.turn.up.left")
+                .lineLimit(1).font(.caption).foregroundStyle(.secondary)
+        }.buttonStyle(.plain).disabled(parent == nil)
+    }
+
+    private func updateCount(_ count: Int) {
+        let count = max(0, count)
+        post.comments = OVKCounters(count: count)
+        session.wallEvents.send(WallEvent(target: target, change: .comments(count)))
+    }
+
+    private func apply(_ event: WallEvent) {
+        if event.target == target || event.target.kind == .photo {
+            var current = [post]
+            event.apply(to: &current, owner: owner)
+            guard let first = current.first else { dismiss(); return }
+            post = first
+        }
+        guard event.target.kind != .post else { return }
+        let previous = comments.count
+        event.apply(to: &comments, owner: owner, parent: target)
+        if let replyTo { self.replyTo = comments.first { $0.id == replyTo.id } }
+        if comments.count < previous {
+            offset = max(0, offset - 1)
+            videos[event.target.id] = nil
+            sentVideos.remove(event.target.id)
+            updateCount((post.comments?.count ?? previous) - 1)
+        }
+    }
+
     private var editor: some View {
         VStack(spacing: 5) {
+            if let replyTo {
+                HStack(spacing: 8) {
+                    Image(systemName: "arrowshape.turn.up.left.fill").foregroundStyle(Color.accentColor)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Ответ для " + authors.author(replyTo).name).font(.caption.bold()).lineLimit(1)
+                        Text(replyTo.text?.isEmpty == false ? (replyTo.text ?? "") : "Вложение")
+                            .font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                    }
+                    Spacer()
+                    Button { self.replyTo = nil } label: {
+                        Image(systemName: "xmark.circle.fill").frame(width: 32, height: 32)
+                    }.buttonStyle(.plain).accessibilityLabel("Отменить ответ")
+                }
+            }
             AttachmentTray(draft: $attachments)
             HStack(spacing: 5) {
                 #if os(iOS)
@@ -298,7 +375,7 @@ private struct WallDiscussion: View {
                     .focused($writingComment).textFieldStyle(.roundedBorder)
                 #else
                 AttachmentPickerButton(draft: $attachments, compact: true)
-                TextField("Комментарий", text: $draft)
+                TextField("Комментарий", text: $draft).focused($writingComment)
                 #endif
                 Button {
                     Task { await send() }
@@ -342,6 +419,7 @@ private struct WallDiscussion: View {
         query["offset"] = String(start)
         query["count"] = String(pageSize)
         query["extended"] = "1"
+        query["need_likes"] = "1"
         do {
             let result: OpenVKResponse<OVKExtendedList<OVKWallPost>> =
                 try await session.client.method("Wall.getComments", query: query)
@@ -356,7 +434,7 @@ private struct WallDiscussion: View {
             let fresh = batch.filter { seen.insert($0.id).inserted }
             comments.append(contentsOf: fresh)
             offset = start + batch.count
-            count = page.count
+            if let total = page.count { updateCount(total) }
             hasMore = !fresh.isEmpty && (page.count.map { offset < $0 } ?? (batch.count == pageSize))
             failed = false
         } catch {
@@ -370,7 +448,7 @@ private struct WallDiscussion: View {
         guard !sending, !loading, let fields = attachments.fields(text: draft) else { return }
         sending = true
         defer { sending = false }
-        let form = parameters.merging(fields) { _, value in value }
+        let form = target.commentForm(fields, replyingTo: replyTo?.id)
         do {
             let result: OpenVKResponse<CreatedComment> =
                 try await session.client.postMethod("Wall.createComment", form: form)
@@ -380,6 +458,9 @@ private struct WallDiscussion: View {
             }
             if attachments.hasVideo, let id = created.id { sentVideos.insert(id) }
             draft = ""
+            replyTo = nil
+            writingComment = false
+            updateCount((post.comments?.count ?? comments.count) + 1)
             attachments = WallDraft()
             await load(reset: true)
         } catch { session.errorText = WallError.describe(error) }

@@ -16,15 +16,14 @@ struct FeedView: View {
         List {
             if isLoading && posts.isEmpty { ProgressView().frame(maxWidth: .infinity) }
             ForEach(posts, id: \.timelineID) { post in
-                PostCardView(
+                WallPostCard(
                     post: post,
-                    author: authors.author(post),
-                    likeAction: { await toggleLike(post) }
+                    author: authors.author(post)
                 )
             }
         }
         .listStyle(.plain)
-        .wallNavigation()
+        .wallNavigation(posts: $posts)
         .refreshable { await load() }
         .toolbar {
             ToolbarItem(placement: .navigationBarLeading) { Button { composerShown = true } label: { Image(systemName: "square.and.pencil") } }
@@ -50,15 +49,6 @@ struct FeedView: View {
         } catch { session.errorText = WallError.describe(error) }
     }
 
-    private func toggleLike(_ post: OVKWallPost) async {
-        guard let owner = post.ownerId else { return }
-        do {
-            let liked = post.likes?.userLikes == 1
-            let method = liked ? "Likes.delete" : "Likes.add"
-            let _: OpenVKResponse<OVKCounters> = try await session.client.method(method, query: ["type": "post", "owner_id": "\(owner)", "item_id": "\(post.id)"])
-            await load()
-        } catch { session.errorText = OpenVKError.describe(error) }
-    }
 }
 
 enum PostAuthor {
@@ -89,35 +79,6 @@ enum PostAuthor {
         case .group: return "person.3.fill"
         default: return "person.crop.circle.fill"
         }
-    }
-}
-
-struct PostCardView: View {
-    let post: OVKWallPost
-    let author: PostAuthor
-    var wallOwner: Int? = nil
-    let likeAction: () async -> Void
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 7) {
-            WallAuthorButton(author: author, date: post.date)
-            if let text = post.text, !text.isEmpty { Text(text).textSelection(.enabled) }
-            ForEach(post.attachments ?? [], id: \.self) { attachment in AttachmentView(attachment: attachment) }
-            HStack(spacing: 10) {
-                WallCommentsButton(post: post, owner: wallOwner)
-                Spacer()
-                Label("\(post.reposts?.count ?? 0)", systemImage: "arrowshape.turn.up.right")
-                Button { Task { await likeAction() } } label: {
-                    Label("\(post.likes?.count ?? 0)", systemImage: post.likes?.userLikes == 1 ? "heart.fill" : "heart")
-                        .padding(.horizontal, 8).padding(.vertical, 5)
-                        .background(Color.secondary.opacity(0.12), in: RoundedRectangle(cornerRadius: 4))
-                }
-                .buttonStyle(.plain)
-            }
-            .font(.subheadline)
-            .foregroundStyle(.secondary)
-        }
-        .padding(.vertical, 6)
     }
 }
 
@@ -162,8 +123,8 @@ struct AttachmentView: View {
     let attachment: OVKAttachment
 
     var body: some View {
-        if let url = attachment.photo?.bestURL {
-            AsyncImage(url: url) { image in image.resizable().scaledToFit().clipShape(RoundedRectangle(cornerRadius: 10)) } placeholder: { ProgressView() }
+        if let photo = attachment.photo, photo.bestURL != nil {
+            WallPhotoButton(photo: photo)
         } else if let audio = attachment.audio {
             AudioAttachmentView(audio: audio)
         } else if let video = attachment.video {

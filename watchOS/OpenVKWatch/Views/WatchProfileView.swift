@@ -44,17 +44,16 @@ struct WatchUserProfileView: View {
                         .foregroundStyle(.secondary)
                 }
                 ForEach(posts, id: \.timelineID) { post in
-                    WatchPostCard(
+                    WallPostCard(
                         post: post,
                         author: authors.author(post, owner: .user(user)),
-                        wallOwner: user.id,
-                        likeAction: { await toggleLike(post) }
+                        wallOwner: user.id
                     )
                 }
             }
         }
         .navigationTitle(isCurrentUser ? "Мой профиль" : user.displayName)
-        .wallNavigation()
+        .wallNavigation(posts: $posts, owner: user.id)
         .refreshable { await loadWall() }
         .watchLoading(isLoading && posts.isEmpty)
         .task {
@@ -100,24 +99,6 @@ struct WatchUserProfileView: View {
         }
     }
 
-    private func toggleLike(_ post: OVKWallPost) async {
-        guard let ownerId = post.wallOwner(user.id) else { return }
-        do {
-            let method = post.likes?.userLikes == 1 ? "Likes.delete" : "Likes.add"
-            let _: OpenVKResponse<OVKFlexibleResult> =
-                try await session.client.method(
-                    method,
-                    query: [
-                        "type": "post",
-                        "owner_id": String(ownerId),
-                        "item_id": String(post.id)
-                    ]
-                )
-            await loadWall()
-        } catch {
-            session.errorText = OpenVKWatchError.describe(error)
-        }
-    }
 }
 
 struct WatchGroupProfileView: View {
@@ -153,17 +134,16 @@ struct WatchGroupProfileView: View {
                         .foregroundStyle(.secondary)
                 }
                 ForEach(posts, id: \.timelineID) { post in
-                    WatchPostCard(
+                    WallPostCard(
                         post: post,
                         author: authors.author(post, owner: .group(group)),
-                        wallOwner: -group.id,
-                        likeAction: { await toggleLike(post) }
+                        wallOwner: -group.id
                     )
                 }
             }
         }
         .navigationTitle(group.title)
-        .wallNavigation()
+        .wallNavigation(posts: $posts, owner: -group.id)
         .refreshable { await loadWall() }
         .watchLoading(isLoading && posts.isEmpty)
         .task {
@@ -188,22 +168,4 @@ struct WatchGroupProfileView: View {
         }
     }
 
-    private func toggleLike(_ post: OVKWallPost) async {
-        guard let ownerId = post.wallOwner(-group.id) else { return }
-        do {
-            let method = post.likes?.userLikes == 1 ? "Likes.delete" : "Likes.add"
-            let _: OpenVKResponse<OVKFlexibleResult> =
-                try await session.client.method(
-                    method,
-                    query: [
-                        "type": "post",
-                        "owner_id": String(ownerId),
-                        "item_id": String(post.id)
-                    ]
-                )
-            await loadWall()
-        } catch {
-            session.errorText = OpenVKWatchError.describe(error)
-        }
-    }
 }

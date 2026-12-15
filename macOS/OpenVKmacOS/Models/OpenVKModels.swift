@@ -171,11 +171,14 @@ struct OVKWallPost: Identifiable, Decodable, Hashable {
     let fromId: Int?
     let sourceId: Int?
     let date: Date?
-    let text: String?
-    let likes: OVKCounters?
+    var text: String?
+    let replyToID: Int?
+    let replyToUserID: Int?
+    let copies: [OVKWallPost]?
+    var likes: OVKCounters?
     let reposts: OVKCounters?
-    let comments: OVKCounters?
-    let attachments: [OVKAttachment]?
+    var comments: OVKCounters?
+    var attachments: [OVKAttachment]?
 
     var authorId: Int? {
         if let fromId, fromId != 0 { return fromId }
@@ -187,6 +190,8 @@ struct OVKWallPost: Identifiable, Decodable, Hashable {
     enum CodingKeys: String, CodingKey {
         case id, ownerId = "owner_id", fromId = "from_id", sourceId = "source_id"
         case postId = "post_id"
+        case reply = "reply_to_comment", legacyReply = "reply_to_cid", replyUser = "reply_to_uid"
+        case copies = "copy_history"
         case date, text, likes, reposts, comments, attachments
     }
 
@@ -199,6 +204,9 @@ struct OVKWallPost: Identifiable, Decodable, Hashable {
         ownerId = c.decodeFlexibleIntIfPresent(.ownerId) ?? c.decodeFlexibleIntIfPresent(.sourceId)
         fromId = c.decodeFlexibleIntIfPresent(.fromId)
         sourceId = c.decodeFlexibleIntIfPresent(.sourceId)
+        replyToID = c.decodeFlexibleIntIfPresent(.reply) ?? c.decodeFlexibleIntIfPresent(.legacyReply)
+        replyToUserID = c.decodeFlexibleIntIfPresent(.replyUser)
+        copies = c.decodeLossyArrayIfPresent(OVKWallPost.self, forKey: .copies)
         date = c.decodeFlexibleDateIfPresent(.date)
         text = try? c.decodeIfPresent(String.self, forKey: .text)
         likes = try? c.decodeIfPresent(OVKCounters.self, forKey: .likes)
@@ -208,26 +216,9 @@ struct OVKWallPost: Identifiable, Decodable, Hashable {
     }
 }
 
-struct OVKCounters: Decodable, Hashable {
-    let count: Int?
-    let userLikes: Int?
-
-    enum CodingKeys: String, CodingKey { case count, userLikes = "user_likes" }
-
-    init(from decoder: Decoder) throws {
-        if let c = try? decoder.container(keyedBy: CodingKeys.self) {
-            count = c.decodeFlexibleIntIfPresent(.count)
-            userLikes = c.decodeFlexibleIntIfPresent(.userLikes)
-        } else {
-            count = nil
-            userLikes = nil
-        }
-    }
-}
-
 struct OVKAttachment: Decodable, Hashable {
     let type: String?
-    let photo: OVKPhoto?
+    var photo: OVKPhoto?
     let video: OVKVideo?
     let audio: OVKAudio?
     let link: OVKLink?
@@ -249,23 +240,22 @@ struct OVKAttachment: Decodable, Hashable {
 struct OVKPhoto: Identifiable, Decodable, Hashable {
     let id: Int?
     let ownerId: Int?
-    let text: String?
+    var text: String?
+    let accessKey: String?
+    let photo2560: String?
     let photo604: String?
     let photo807: String?
     let photo1280: String?
     let sizes: [OVKPhotoSize]?
-    var bestURL: URL? {
-        if let url = photo1280 ?? photo807 ?? photo604 { return URL(string: url) }
-        return sizes?.last.flatMap { URL(string: $0.url ?? "") }
-    }
-
-    enum CodingKeys: String, CodingKey { case id, ownerId = "owner_id", text, photo604 = "photo_604", photo807 = "photo_807", photo1280 = "photo_1280", sizes }
+    enum CodingKeys: String, CodingKey { case accessKey = "access_key", photo2560 = "photo_2560", caption, id, ownerId = "owner_id", text, photo604 = "photo_604", photo807 = "photo_807", photo1280 = "photo_1280", sizes }
 
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         id = c.decodeFlexibleIntIfPresent(.id)
         ownerId = c.decodeFlexibleIntIfPresent(.ownerId)
-        text = try? c.decodeIfPresent(String.self, forKey: .text)
+        text = (try? c.decode(String.self, forKey: .text)) ?? (try? c.decode(String.self, forKey: .caption))
+        accessKey = try? c.decode(String.self, forKey: .accessKey)
+        photo2560 = try? c.decode(String.self, forKey: .photo2560)
         photo604 = try? c.decodeIfPresent(String.self, forKey: .photo604)
         photo807 = try? c.decodeIfPresent(String.self, forKey: .photo807)
         photo1280 = try? c.decodeIfPresent(String.self, forKey: .photo1280)

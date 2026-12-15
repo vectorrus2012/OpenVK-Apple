@@ -46,15 +46,14 @@ struct WatchFeedView: View {
                     .foregroundStyle(.secondary)
             }
             ForEach(posts, id: \.timelineID) { post in
-                WatchPostCard(
+                WallPostCard(
                     post: post,
-                    author: authors.author(post),
-                    likeAction: { await toggleLike(post) }
+                    author: authors.author(post)
                 )
             }
         }
         .navigationTitle("Новости")
-        .wallNavigation()
+        .wallNavigation(posts: $posts)
         .refreshable { await load() }
         .watchLoading(isLoading && posts.isEmpty)
         .task {
@@ -77,63 +76,6 @@ struct WatchFeedView: View {
         } catch { session.errorText = WallError.describe(error) }
     }
 
-    private func toggleLike(_ post: OVKWallPost) async {
-        guard let ownerId = post.ownerId ?? post.authorId else { return }
-        do {
-            let method = post.likes?.userLikes == 1 ? "Likes.delete" : "Likes.add"
-            let _: OpenVKResponse<OVKFlexibleResult> = try await session.client.method(
-                method,
-                query: [
-                    "type": "post",
-                    "owner_id": String(ownerId),
-                    "item_id": String(post.id)
-                ]
-            )
-            await load()
-        } catch {
-            session.errorText = OpenVKWatchError.describe(error)
-        }
-    }
-}
-
-struct WatchPostCard: View {
-    let post: OVKWallPost
-    let author: WatchPostAuthor
-    var wallOwner: Int? = nil
-    let likeAction: () async -> Void
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 7) {
-            WallAuthorButton(author: author, date: post.date)
-
-            if let text = post.text, !text.isEmpty {
-                Text(text)
-                    .font(.caption)
-            }
-
-            ForEach(post.attachments ?? [], id: \.self) { attachment in
-                WatchAttachmentView(attachment: attachment)
-            }
-
-            HStack(spacing: 12) {
-                Button {
-                    Task { await likeAction() }
-                } label: {
-                    Label(
-                        String(post.likes?.count ?? 0),
-                        systemImage: post.likes?.userLikes == 1 ? "heart.fill" : "heart"
-                    )
-                }
-                .buttonStyle(.plain)
-                .foregroundStyle(post.likes?.userLikes == 1 ? .red : .secondary)
-
-                WallCommentsButton(post: post, owner: wallOwner)
-                    .foregroundStyle(.secondary)
-            }
-            .font(.caption2)
-        }
-        .padding(.vertical, 3)
-    }
 }
 
 struct WatchAttachmentView: View {
@@ -141,13 +83,8 @@ struct WatchAttachmentView: View {
     let attachment: OVKAttachment
 
     var body: some View {
-        if let url = attachment.photo?.bestURL {
-            WatchCachedImage(url: url) { image in
-                image.resizable().scaledToFit()
-            } placeholder: {
-                ProgressView()
-            }
-            .clipShape(RoundedRectangle(cornerRadius: 8))
+        if let photo = attachment.photo, photo.bestURL != nil {
+            WallPhotoButton(photo: photo)
         } else if let audio = attachment.audio {
             Button {
                 audioPlayer.toggle(audio)

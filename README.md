@@ -54,6 +54,14 @@
 В [инструкции для Apple Watch](watchOS/README.md) описаны выбор подключения,
 офлайн-кэш и управление плеером.
 
+### Записи, ответы и отметки «Нравится»
+
+- Вверху обсуждения видна исходная карточка с автором, датой, полным текстом и доступными вложениями. Нажмите **Ответить** под ней, чтобы написать к записи. Кнопка **Ответить** под комментарием указывает конкретного адресата. Крестик рядом с цитатой отменяет адресацию и сохраняет черновик.
+- Нажмите сердечко, чтобы поставить или снять отметку на своей или чужой записи либо комментарии. Счётчик меняется после ответа сервера.
+- В меню **…** своей записи или комментария можно изменить текст или удалить материал. При правке вложения сохраняются. Удаление требует отдельного подтверждения. Если инстанс ограничивает время редактирования или права доступа, приложение покажет ответ сервера при включённом показе ошибок.
+- Нажмите на фотографию в альбоме, записи или комментарии. Двойное нажатие и кнопки лупы меняют масштаб. На iPhone и Mac также работает жест масштабирования. В альбоме можно перейти к соседним кадрам.
+- Меню **…** у своего снимка позволяет изменить описание или удалить фотографию с сервера. Для этого нужны идентификаторы фотографии и её владельца. Если у аватара есть только URL, он доступен для просмотра. На iPhone, iPad и Mac кнопка с ползунками предлагает обработать и загрузить отдельную копию с фильтром. Существующая фотография в записи при этом сохраняется.
+
 ## Вложения и фильтры
 
 1. Откройте комментарии под записью и нажмите **+**. В редакторе записи нажмите **Прикрепить**.
@@ -77,7 +85,10 @@ OpenVK-Apple/
 │   ├── AttachmentPicker.swift
 │   ├── MediaUpload.swift
 │   ├── PhotoFilters.swift
+│   ├── PhotoViewer.swift
+│   ├── WallControls.swift
 │   ├── WallDiscussion.swift
+│   ├── WallMutations.swift
 │   ├── WallMedia.swift
 │   ├── WallPostEditor.swift
 │   └── WatchRelayProtocol.swift
@@ -101,6 +112,7 @@ OpenVK-Apple/
 │   └── BUILD_VERIFICATION.md
 ├── Tests/
 │   ├── MediaChecks.swift
+│   ├── WallActionsChecks.swift
 │   └── WatchOfflineChecks.swift
 ├── LICENSE
 └── .gitignore
@@ -168,7 +180,7 @@ xcrun swiftc -swift-version 5 -parse-as-library \
   watchOS/OpenVKWatch/Models/OpenVKWatchModels.swift \
   watchOS/OpenVKWatch/API/OpenVKWatchClient.swift \
   watchOS/OpenVKWatch/API/OpenVKWatchError.swift \
-  Shared/WatchRelayProtocol.swift Shared/WallMedia.swift Tests/WatchOfflineChecks.swift \
+  Shared/WatchRelayProtocol.swift Shared/WallMedia.swift Shared/WallMutations.swift Tests/WatchOfflineChecks.swift \
   -o "$check_dir/WatchOfflineChecks"
 CFFIXED_USER_HOME="$check_dir" "$check_dir/WatchOfflineChecks"
 ```
@@ -181,10 +193,21 @@ CFFIXED_USER_HOME="$check_dir" "$check_dir/WatchOfflineChecks"
 check_dir="$(mktemp -d)"
 xcrun swiftc -swift-version 5 -parse-as-library \
   macOS/OpenVKmacOS/Models/OpenVKModels.swift macOS/OpenVKmacOS/API/OpenVKError.swift \
-  macOS/OpenVKmacOS/Views/MediaPicker.swift Shared/WallMedia.swift \
+  macOS/OpenVKmacOS/Views/MediaPicker.swift Shared/WallMedia.swift Shared/WallMutations.swift \
   Shared/PhotoFilters.swift Shared/MediaUpload.swift Tests/MediaChecks.swift \
   -o "$check_dir/MediaChecks"
 "$check_dir/MediaChecks"
+```
+
+Проверка действий на стене использует локальные примеры для разных авторов, одинаковых номеров записей на разных стенах, ответов, удаления, нулевого счётчика и размеров фото.
+
+```bash
+check_dir="$(mktemp -d)"
+xcrun swiftc -swift-version 5 -parse-as-library \
+  macOS/OpenVKmacOS/Models/OpenVKModels.swift macOS/OpenVKmacOS/API/OpenVKError.swift \
+  Shared/WallMedia.swift Shared/WallMutations.swift Tests/WallActionsChecks.swift \
+  -o "$check_dir/WallActionsChecks"
+"$check_dir/WallActionsChecks"
 ```
 
 Для проверки интерфейса откройте одну и ту же гостевую запись в ленте и на

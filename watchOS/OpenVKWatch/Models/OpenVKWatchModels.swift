@@ -184,33 +184,20 @@ struct OVKGroup: Identifiable, Decodable, Hashable {
     }
 }
 
-struct OVKCounters: Decodable, Hashable {
-    let count: Int?
-    let userLikes: Int?
-
-    enum CodingKeys: String, CodingKey {
-        case count
-        case userLikes = "user_likes"
-    }
-
-    init(from decoder: Decoder) throws {
-        let container = try decoder.container(keyedBy: CodingKeys.self)
-        count = container.flexibleInt(.count)
-        userLikes = container.flexibleInt(.userLikes)
-    }
-}
-
 struct OVKWallPost: Identifiable, Decodable, Hashable {
     let id: Int
     let ownerId: Int?
     let fromId: Int?
     let sourceId: Int?
     let date: Date?
-    let text: String?
-    let likes: OVKCounters?
+    var text: String?
+    let replyToID: Int?
+    let replyToUserID: Int?
+    let copies: [OVKWallPost]?
+    var likes: OVKCounters?
     let reposts: OVKCounters?
-    let comments: OVKCounters?
-    let attachments: [OVKAttachment]?
+    var comments: OVKCounters?
+    var attachments: [OVKAttachment]?
 
     var authorId: Int? {
         if let fromId, fromId != 0 { return fromId }
@@ -224,6 +211,8 @@ struct OVKWallPost: Identifiable, Decodable, Hashable {
         case fromId = "from_id"
         case sourceId = "source_id"
         case postId = "post_id"
+        case reply = "reply_to_comment", legacyReply = "reply_to_cid", replyUser = "reply_to_uid"
+        case copies = "copy_history"
         case date, text, likes, reposts, comments, attachments
     }
 
@@ -236,6 +225,9 @@ struct OVKWallPost: Identifiable, Decodable, Hashable {
         ownerId = container.flexibleInt(.ownerId) ?? container.flexibleInt(.sourceId)
         fromId = container.flexibleInt(.fromId)
         sourceId = container.flexibleInt(.sourceId)
+        replyToID = container.flexibleInt(.reply) ?? container.flexibleInt(.legacyReply)
+        replyToUserID = container.flexibleInt(.replyUser)
+        copies = container.lossyArray(OVKWallPost.self, forKey: .copies)
         date = container.flexibleDate(.date)
         text = try? container.decodeIfPresent(String.self, forKey: .text)
         likes = try? container.decodeIfPresent(OVKCounters.self, forKey: .likes)
@@ -247,7 +239,7 @@ struct OVKWallPost: Identifiable, Decodable, Hashable {
 
 struct OVKAttachment: Decodable, Hashable {
     let type: String?
-    let photo: OVKPhoto?
+    var photo: OVKPhoto?
     let video: OVKVideo?
     let audio: OVKAudio?
     let link: OVKLink?
@@ -257,22 +249,16 @@ struct OVKAttachment: Decodable, Hashable {
 struct OVKPhoto: Identifiable, Decodable, Hashable {
     let id: Int?
     let ownerId: Int?
-    let text: String?
+    var text: String?
+    let accessKey: String?
+    let photo2560: String?
     let photo604: String?
     let photo807: String?
     let photo1280: String?
     let sizes: [OVKPhotoSize]?
 
-    var bestURL: URL? {
-        if let value = photo1280 ?? photo807 ?? photo604 { return URL(string: value) }
-        return sizes?
-            .sorted { ($0.width ?? 0) < ($1.width ?? 0) }
-            .last
-            .flatMap { URL(string: $0.url ?? "") }
-    }
-
     enum CodingKeys: String, CodingKey {
-        case id, text, sizes
+        case accessKey = "access_key", photo2560 = "photo_2560", caption, id, text, sizes
         case ownerId = "owner_id"
         case photo604 = "photo_604"
         case photo807 = "photo_807"
@@ -283,7 +269,9 @@ struct OVKPhoto: Identifiable, Decodable, Hashable {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         id = container.flexibleInt(.id)
         ownerId = container.flexibleInt(.ownerId)
-        text = try? container.decodeIfPresent(String.self, forKey: .text)
+        text = (try? container.decode(String.self, forKey: .text)) ?? (try? container.decode(String.self, forKey: .caption))
+        accessKey = try? container.decode(String.self, forKey: .accessKey)
+        photo2560 = try? container.decode(String.self, forKey: .photo2560)
         photo604 = try? container.decodeIfPresent(String.self, forKey: .photo604)
         photo807 = try? container.decodeIfPresent(String.self, forKey: .photo807)
         photo1280 = try? container.decodeIfPresent(String.self, forKey: .photo1280)

@@ -3,6 +3,7 @@
 // Назначение: авторизация, текущий пользователь и общие ошибки watchOS-приложения.
 
 import Foundation
+import Combine
 
 @MainActor
 final class WatchSessionStore: ObservableObject {
@@ -19,6 +20,9 @@ final class WatchSessionStore: ObservableObject {
         return "\(usePhoneRelay ? phone?.sessionID ?? "relay" : "local")|\(server.lowercased())|\(useHTTPS)|\(id)"
     }
     @Published private(set) var token: String?
+    // Передаём подтверждённые правки только экранам этого сеанса.
+    let wallEvents = PassthroughSubject<WallEvent, Never>()
+    var pendingWallActions = Set<WallTarget>()
     @Published var currentUser: OVKUser?
     @Published var isLoading = false
     @Published private(set) var isCheckingPhone = false

@@ -29,6 +29,9 @@
 		D2BDEC05EDA148A5B4C80316 /* FeedView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A7CFC4F91534F2CA2A38993 /* FeedView.swift */; };
 		600FF111C0DE002600CAFE01 /* WallDiscussion.swift in Sources */ = {isa = PBXBuildFile; fileRef = 600FF111C0DE002600CAFE02 /* WallDiscussion.swift */; };
 		67A0C0D1001A002612AAFF01 /* WallMedia.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67A0C0D1001A002612AAFF02 /* WallMedia.swift */; };
+		67A0C0D6001A002612AAFF01 /* WallMutations.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67A0C0D6001A002612AAFF02 /* WallMutations.swift */; };
+		67A0C0D7001A002612AAFF01 /* WallControls.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67A0C0D7001A002612AAFF02 /* WallControls.swift */; };
+		67A0C0D8001A002612AAFF01 /* PhotoViewer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67A0C0D8001A002612AAFF02 /* PhotoViewer.swift */; };
 		67A0C0D2001A002612AAFF01 /* AttachmentPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67A0C0D2001A002612AAFF02 /* AttachmentPicker.swift */; };
 		67A0C0D3001A002612AAFF01 /* MediaUpload.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67A0C0D3001A002612AAFF02 /* MediaUpload.swift */; };
 		67A0C0D4001A002612AAFF01 /* PhotoFilters.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67A0C0D4001A002612AAFF02 /* PhotoFilters.swift */; };
@@ -43,6 +46,9 @@
 		0A7CFC4F91534F2CA2A38993 /* FeedView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedView.swift; sourceTree = "<group>"; };
 		600FF111C0DE002600CAFE02 /* WallDiscussion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ../Shared/WallDiscussion.swift; sourceTree = SOURCE_ROOT; };
 		67A0C0D1001A002612AAFF02 /* WallMedia.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ../Shared/WallMedia.swift; sourceTree = SOURCE_ROOT; };
+		67A0C0D6001A002612AAFF02 /* WallMutations.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ../Shared/WallMutations.swift; sourceTree = SOURCE_ROOT; };
+		67A0C0D7001A002612AAFF02 /* WallControls.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ../Shared/WallControls.swift; sourceTree = SOURCE_ROOT; };
+		67A0C0D8001A002612AAFF02 /* PhotoViewer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ../Shared/PhotoViewer.swift; sourceTree = SOURCE_ROOT; };
 		67A0C0D2001A002612AAFF02 /* AttachmentPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ../Shared/AttachmentPicker.swift; sourceTree = SOURCE_ROOT; };
 		67A0C0D3001A002612AAFF02 /* MediaUpload.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ../Shared/MediaUpload.swift; sourceTree = SOURCE_ROOT; };
 		67A0C0D4001A002612AAFF02 /* PhotoFilters.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ../Shared/PhotoFilters.swift; sourceTree = SOURCE_ROOT; };
@@ -130,6 +136,9 @@
 				0A7CFC4F91534F2CA2A38993 /* FeedView.swift */,
 				600FF111C0DE002600CAFE02 /* WallDiscussion.swift */,
 				67A0C0D1001A002612AAFF02 /* WallMedia.swift */,
+				67A0C0D6001A002612AAFF02 /* WallMutations.swift */,
+				67A0C0D7001A002612AAFF02 /* WallControls.swift */,
+				67A0C0D8001A002612AAFF02 /* PhotoViewer.swift */,
 				67A0C0D2001A002612AAFF02 /* AttachmentPicker.swift */,
 				67A0C0D3001A002612AAFF02 /* MediaUpload.swift */,
 				67A0C0D4001A002612AAFF02 /* PhotoFilters.swift */,
@@ -261,6 +270,9 @@
 				D2BDEC05EDA148A5B4C80316 /* FeedView.swift in Sources */,
 				600FF111C0DE002600CAFE01 /* WallDiscussion.swift in Sources */,
 				67A0C0D1001A002612AAFF01 /* WallMedia.swift in Sources */,
+				67A0C0D6001A002612AAFF01 /* WallMutations.swift in Sources */,
+				67A0C0D7001A002612AAFF01 /* WallControls.swift in Sources */,
+				67A0C0D8001A002612AAFF01 /* PhotoViewer.swift in Sources */,
 				67A0C0D2001A002612AAFF01 /* AttachmentPicker.swift in Sources */,
 				67A0C0D3001A002612AAFF01 /* MediaUpload.swift in Sources */,
 				67A0C0D4001A002612AAFF01 /* PhotoFilters.swift in Sources */,

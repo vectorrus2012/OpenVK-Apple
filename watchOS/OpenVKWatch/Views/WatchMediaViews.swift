@@ -300,6 +300,7 @@ struct WatchOfflineAudioView: View {
 struct WatchPhotosView: View {
     @EnvironmentObject private var session: WatchSessionStore
     @State private var photos: [OVKPhoto] = []
+    @State private var photoSelection: PhotoSelection?
     @State private var isLoading = false
 
     var body: some View {
@@ -309,15 +310,17 @@ struct WatchPhotosView: View {
                     Text("Фотографии не найдены")
                         .foregroundStyle(.secondary)
                 }
-                ForEach(photos) { photo in
+                ForEach(photos.indices, id: \.self) { position in
+                    let photo = photos[position]
                     if let url = photo.bestURL {
-                        WatchCachedImage(url: url) { image in
-                            image.resizable().scaledToFit()
-                        } placeholder: {
-                            ProgressView()
-                                .frame(height: 90)
+                        Button { photoSelection = PhotoSelection(index: position) } label: {
+                            WatchCachedImage(url: url) { image in
+                                image.resizable().scaledToFit()
+                            } placeholder: { ProgressView().frame(height: 90) }
+                            .clipShape(RoundedRectangle(cornerRadius: 10))
                         }
-                        .clipShape(RoundedRectangle(cornerRadius: 10))
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("Открыть фотографию")
                         if let text = photo.text, !text.isEmpty {
                             Text(text)
                                 .font(.caption2)
@@ -328,6 +331,8 @@ struct WatchPhotosView: View {
             }
         }
         .navigationTitle("Фотографии")
+        .photoGallery(photos, selection: $photoSelection)
+        .onReceive(session.wallEvents) { event in event.apply(to: &photos) }
         .watchLoading(isLoading && photos.isEmpty)
         .task {
             if photos.isEmpty { await load() }

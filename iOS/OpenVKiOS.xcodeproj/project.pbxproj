@@ -22,6 +22,9 @@
 		342317D38915B7A6D4865D42 /* WatchRelayProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0EE21D864066AC1B01CF04D1 /* WatchRelayProtocol.swift */; };
 		600FF111C0DE002600CAFE01 /* WallDiscussion.swift in Sources */ = {isa = PBXBuildFile; fileRef = 600FF111C0DE002600CAFE03 /* WallDiscussion.swift */; };
 		67A0C0D1001A002612AAFF01 /* WallMedia.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67A0C0D1001A002612AAFF03 /* WallMedia.swift */; };
+		67A0C0D6001A002612AAFF01 /* WallMutations.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67A0C0D6001A002612AAFF03 /* WallMutations.swift */; };
+		67A0C0D7001A002612AAFF01 /* WallControls.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67A0C0D7001A002612AAFF03 /* WallControls.swift */; };
+		67A0C0D8001A002612AAFF01 /* PhotoViewer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67A0C0D8001A002612AAFF03 /* PhotoViewer.swift */; };
 		67A0C0D2001A002612AAFF01 /* AttachmentPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67A0C0D2001A002612AAFF03 /* AttachmentPicker.swift */; };
 		38FA5907F0108BB61F5C42F4 /* OpenVKWatchError.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB087447DEB31AA5993F2CCE /* OpenVKWatchError.swift */; };
 		3D34028EF2FFBD217D3A399F /* WatchTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C095C54E148028B4151C1D9 /* WatchTheme.swift */; };
@@ -38,6 +41,9 @@
 		78E72760A4E78F397CE95168 /* WatchRelayProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0EE21D864066AC1B01CF04D1 /* WatchRelayProtocol.swift */; };
 		600FF111C0DE002600CAFE02 /* WallDiscussion.swift in Sources */ = {isa = PBXBuildFile; fileRef = 600FF111C0DE002600CAFE03 /* WallDiscussion.swift */; };
 		67A0C0D1001A002612AAFF02 /* WallMedia.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67A0C0D1001A002612AAFF03 /* WallMedia.swift */; };
+		67A0C0D6001A002612AAFF02 /* WallMutations.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67A0C0D6001A002612AAFF03 /* WallMutations.swift */; };
+		67A0C0D7001A002612AAFF02 /* WallControls.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67A0C0D7001A002612AAFF03 /* WallControls.swift */; };
+		67A0C0D8001A002612AAFF02 /* PhotoViewer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67A0C0D8001A002612AAFF03 /* PhotoViewer.swift */; };
 		67A0C0D2001A002612AAFF02 /* AttachmentPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67A0C0D2001A002612AAFF03 /* AttachmentPicker.swift */; };
 		67A0C0D3001A002612AAFF02 /* MediaUpload.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67A0C0D3001A002612AAFF03 /* MediaUpload.swift */; };
 		67A0C0D4001A002612AAFF02 /* PhotoFilters.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67A0C0D4001A002612AAFF03 /* PhotoFilters.swift */; };
@@ -95,6 +101,9 @@
 		0EE21D864066AC1B01CF04D1 /* WatchRelayProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchRelayProtocol.swift; sourceTree = "<group>"; };
 		600FF111C0DE002600CAFE03 /* WallDiscussion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ../Shared/WallDiscussion.swift; sourceTree = SOURCE_ROOT; };
 		67A0C0D1001A002612AAFF03 /* WallMedia.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ../Shared/WallMedia.swift; sourceTree = SOURCE_ROOT; };
+		67A0C0D6001A002612AAFF03 /* WallMutations.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ../Shared/WallMutations.swift; sourceTree = SOURCE_ROOT; };
+		67A0C0D7001A002612AAFF03 /* WallControls.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ../Shared/WallControls.swift; sourceTree = SOURCE_ROOT; };
+		67A0C0D8001A002612AAFF03 /* PhotoViewer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ../Shared/PhotoViewer.swift; sourceTree = SOURCE_ROOT; };
 		67A0C0D2001A002612AAFF03 /* AttachmentPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ../Shared/AttachmentPicker.swift; sourceTree = SOURCE_ROOT; };
 		67A0C0D3001A002612AAFF03 /* MediaUpload.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ../Shared/MediaUpload.swift; sourceTree = SOURCE_ROOT; };
 		67A0C0D4001A002612AAFF03 /* PhotoFilters.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ../Shared/PhotoFilters.swift; sourceTree = SOURCE_ROOT; };
@@ -177,6 +186,9 @@
 				0EE21D864066AC1B01CF04D1 /* WatchRelayProtocol.swift */,
 				600FF111C0DE002600CAFE03 /* WallDiscussion.swift */,
 				67A0C0D1001A002612AAFF03 /* WallMedia.swift */,
+				67A0C0D6001A002612AAFF03 /* WallMutations.swift */,
+				67A0C0D7001A002612AAFF03 /* WallControls.swift */,
+				67A0C0D8001A002612AAFF03 /* PhotoViewer.swift */,
 				67A0C0D2001A002612AAFF03 /* AttachmentPicker.swift */,
 				67A0C0D3001A002612AAFF03 /* MediaUpload.swift */,
 				67A0C0D4001A002612AAFF03 /* PhotoFilters.swift */,
@@ -415,6 +427,9 @@
 				78E72760A4E78F397CE95168 /* WatchRelayProtocol.swift in Sources */,
 				600FF111C0DE002600CAFE02 /* WallDiscussion.swift in Sources */,
 				67A0C0D1001A002612AAFF02 /* WallMedia.swift in Sources */,
+				67A0C0D6001A002612AAFF02 /* WallMutations.swift in Sources */,
+				67A0C0D7001A002612AAFF02 /* WallControls.swift in Sources */,
+				67A0C0D8001A002612AAFF02 /* PhotoViewer.swift in Sources */,
 				67A0C0D2001A002612AAFF02 /* AttachmentPicker.swift in Sources */,
 				67A0C0D3001A002612AAFF02 /* MediaUpload.swift in Sources */,
 				67A0C0D4001A002612AAFF02 /* PhotoFilters.swift in Sources */,
@@ -447,6 +462,9 @@
 				342317D38915B7A6D4865D42 /* WatchRelayProtocol.swift in Sources */,
 				600FF111C0DE002600CAFE01 /* WallDiscussion.swift in Sources */,
 				67A0C0D1001A002612AAFF01 /* WallMedia.swift in Sources */,
+				67A0C0D6001A002612AAFF01 /* WallMutations.swift in Sources */,
+				67A0C0D7001A002612AAFF01 /* WallControls.swift in Sources */,
+				67A0C0D8001A002612AAFF01 /* PhotoViewer.swift in Sources */,
 				67A0C0D2001A002612AAFF01 /* AttachmentPicker.swift in Sources */,
 				49F9359DA4CC46831C40F4CA /* WatchRootView.swift in Sources */,
 				B80F809F6768D4E5DA19DCCA /* WatchSessionStore.swift in Sources */,

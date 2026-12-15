@@ -3,6 +3,7 @@
 // Назначение: состояние авторизации, текущий пользователь, адрес API и сетевые проверки.
 
 import Foundation
+import Combine
 import SwiftUI
 
 @MainActor
@@ -10,6 +11,9 @@ final class SessionStore: ObservableObject {
     @Published var server: String = UserDefaults.standard.string(forKey: "ovk.server") ?? "api.openvk.org"
     @Published var useHTTPS: Bool = UserDefaults.standard.object(forKey: "ovk.useHTTPS") as? Bool ?? true
     @Published var token: String? = KeychainStore.read(service: "OpenVK", account: "access_token")
+    // Передаём подтверждённые правки только экранам этого сеанса.
+    let wallEvents = PassthroughSubject<WallEvent, Never>()
+    var pendingWallActions = Set<WallTarget>()
     @Published var currentUser: OVKUser?
     @Published var isLoading = false
     @Published var errorText: String? {

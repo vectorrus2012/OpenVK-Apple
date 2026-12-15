@@ -973,6 +973,7 @@ struct PhotoLibraryView: View {
     @State private var albums: [OVKPhotoAlbum] = []
     @State private var selectedAlbum: OVKPhotoAlbum?
     @State private var photos: [OVKPhoto] = []
+    @State private var photoSelection: PhotoSelection?
     @State private var showingPhotoPicker = false
     @State private var isLoadingAlbums = false
     @State private var isLoadingPhotos = false
@@ -1035,14 +1036,20 @@ struct PhotoLibraryView: View {
                     )
                 } else {
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: 96), spacing: 8)], spacing: 8) {
-                        ForEach(photos) { photo in
-                            AsyncImage(url: photo.bestURL) { image in
-                                image.resizable().scaledToFill()
-                            } placeholder: {
-                                Color.secondary.opacity(0.15)
+                        ForEach(photos.indices, id: \.self) { position in
+                            Button { photoSelection = PhotoSelection(index: position) } label: {
+                                GeometryReader { frame in
+                                    WallRemoteImage(url: photos[position].bestURL, maxPixel: 390) { image in
+                                        image.resizable().scaledToFill()
+                                    }
+                                    .frame(width: frame.size.width, height: 104)
+                                    .clipShape(RoundedRectangle(cornerRadius: 10))
+                                }
+                                .frame(height: 104)
+                                .contentShape(Rectangle())
                             }
-                            .frame(height: 104)
-                            .clipShape(RoundedRectangle(cornerRadius: 10))
+                            .buttonStyle(.plain)
+                            .accessibilityLabel("Открыть фотографию \(position + 1)")
                         }
                     }
                     .padding(.vertical, 4)
@@ -1050,6 +1057,8 @@ struct PhotoLibraryView: View {
             }
         }
         .navigationTitle("Фотографии")
+        .photoGallery(photos, selection: $photoSelection)
+        .onReceive(session.wallEvents) { event in event.apply(to: &photos) }
         .overlay(alignment: .bottom) {
             if isUploadingPhotos {
                 ProgressView("Загрузка фото…")
