@@ -176,7 +176,8 @@ struct OVKWallPost: Identifiable, Decodable, Hashable {
     let replyToUserID: Int?
     let copies: [OVKWallPost]?
     var likes: OVKCounters?
-    let reposts: OVKCounters?
+    var reposts: OVKCounters?
+    let geo: PostLocation?
     var comments: OVKCounters?
     var attachments: [OVKAttachment]?
 
@@ -192,7 +193,7 @@ struct OVKWallPost: Identifiable, Decodable, Hashable {
         case postId = "post_id"
         case reply = "reply_to_comment", legacyReply = "reply_to_cid", replyUser = "reply_to_uid"
         case copies = "copy_history"
-        case date, text, likes, reposts, comments, attachments
+        case geo, date, text, likes, reposts, comments, attachments
     }
 
     init(from decoder: Decoder) throws {
@@ -210,6 +211,7 @@ struct OVKWallPost: Identifiable, Decodable, Hashable {
         date = c.decodeFlexibleDateIfPresent(.date)
         text = try? c.decodeIfPresent(String.self, forKey: .text)
         likes = try? c.decodeIfPresent(OVKCounters.self, forKey: .likes)
+        geo = try? c.decode(PostLocation.self, forKey: .geo)
         reposts = try? c.decodeIfPresent(OVKCounters.self, forKey: .reposts)
         comments = try? c.decodeIfPresent(OVKCounters.self, forKey: .comments)
         attachments = c.decodeLossyArrayIfPresent(OVKAttachment.self, forKey: .attachments) ?? []
@@ -241,13 +243,15 @@ struct OVKPhoto: Identifiable, Decodable, Hashable {
     let id: Int?
     let ownerId: Int?
     var text: String?
+    var likes: OVKCounters?
+    var comments: OVKCounters?
     let accessKey: String?
     let photo2560: String?
     let photo604: String?
     let photo807: String?
     let photo1280: String?
     let sizes: [OVKPhotoSize]?
-    enum CodingKeys: String, CodingKey { case accessKey = "access_key", photo2560 = "photo_2560", caption, id, ownerId = "owner_id", text, photo604 = "photo_604", photo807 = "photo_807", photo1280 = "photo_1280", sizes }
+    enum CodingKeys: String, CodingKey { case likes, comments, accessKey = "access_key", photo2560 = "photo_2560", caption, id, ownerId = "owner_id", text, photo604 = "photo_604", photo807 = "photo_807", photo1280 = "photo_1280", sizes }
 
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -255,6 +259,8 @@ struct OVKPhoto: Identifiable, Decodable, Hashable {
         ownerId = c.decodeFlexibleIntIfPresent(.ownerId)
         text = (try? c.decode(String.self, forKey: .text)) ?? (try? c.decode(String.self, forKey: .caption))
         accessKey = try? c.decode(String.self, forKey: .accessKey)
+        likes = try? c.decode(OVKCounters.self, forKey: .likes)
+        comments = try? c.decode(OVKCounters.self, forKey: .comments)
         photo2560 = try? c.decode(String.self, forKey: .photo2560)
         photo604 = try? c.decodeIfPresent(String.self, forKey: .photo604)
         photo807 = try? c.decodeIfPresent(String.self, forKey: .photo807)

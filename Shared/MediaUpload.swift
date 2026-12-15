@@ -56,6 +56,26 @@ struct MediaUpload {
         return try JSONDecoder.ovk.decode(OVKPhotoUploadResult.self, from: uploadedData)
     }
 
+    // Для аватара нужен специальный upload-сервер. Проверяем аккаунт повторно
+    // между загрузкой файла и изменением профиля.
+    func setAvatar(_ file: URL, stillCurrent: @MainActor () -> Bool) async throws {
+        guard let userID, userID > 0 else { throw WallActionError.unavailable }
+        let access = file.startAccessingSecurityScopedResource()
+        defer { if access { file.stopAccessingSecurityScopedResource() } }
+        let response: OpenVKResponse<OVKPhotoUploadTarget> = try await client.method(
+            "Photos.getOwnerPhotoUploadServer", query: ["owner_id": String(userID)])
+        guard let url = response.response?.uploadURL else { throw ComposerAttachmentError.missingUploadURL }
+        let saved = try await uploadImage(file, to: url)
+        guard let photo = saved.photo, let hash = saved.hash, !photo.isEmpty, !hash.isEmpty else {
+            throw OpenVKError.invalidResponse
+        }
+        guard await stillCurrent() else { throw WallActionError.unavailable }
+        struct Receipt: Decodable { let photo_src: String }
+        let result: OpenVKResponse<Receipt> = try await client.postMethod(
+            "Photos.saveOwnerPhoto", form: ["photo": photo, "hash": hash])
+        guard result.response?.photo_src.isEmpty == false else { throw WallActionError.unconfirmed }
+    }
+
     private func uploadPhoto(fileURL: URL) async throws -> ComposerAttachment {
         var targetQuery: [String: String] = [:]
         if let userId = userID { targetQuery["owner_id"] = String(userId) }

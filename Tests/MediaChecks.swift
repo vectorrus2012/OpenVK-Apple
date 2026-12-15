@@ -18,6 +18,9 @@ struct OpenVKClient {
     func method<T: Decodable>(_ name: String, query: [String: String] = [:]) async throws -> OpenVKResponse<T> {
         let reply: String
         switch name {
+        case "Photos.getOwnerPhotoUploadServer":
+            precondition(query["owner_id"] == "7")
+            reply = #"{"upload_url":"https://mock.invalid/photo"}"#
         case "Photos.getWallUploadServer": reply = #"{"upload_url":"https://mock.invalid/photo"}"#
         case "Audio.getUploadServer": reply = #"{"upload_url":"https://mock.invalid/audio"}"#
         case "Docs.getWallUploadServer": reply = "0"
@@ -29,6 +32,9 @@ struct OpenVKClient {
 
     func postMethod<T: Decodable>(_ name: String, form: [String: String]) async throws -> OpenVKResponse<T> {
         switch name {
+        case "Photos.saveOwnerPhoto":
+            precondition(form == ["hash":"h", "photo":"p"])
+            return try decode(#"{"photo_src":"https://mock.invalid/new-avatar"}"#)
         case "Photos.saveWallPhoto":
             precondition(form["server"] == "2" && form["photo"] == "p")
             return try decode(#"[{"id":11,"owner_id":"7","access_key":"K9"}]"#)
@@ -122,6 +128,11 @@ struct OpenVKNetwork {
         let doc = dir.appendingPathComponent("пример.pdf")
         for file in [video, audio, doc] { try Data(repeating: 42, count: 600001).write(to: file) }
         let upload = MediaUpload(client: OpenVKClient(), userID: 7)
+        try await upload.setAvatar(copies.first!) { true }
+        do {
+            try await upload.setAvatar(copies.first!) { false }
+            fatalError("Нельзя менять фото после смены аккаунта")
+        } catch WallActionError.unavailable {}
         var draft = WallDraft()
         for (kind, url) in [(ComposerMediaKind.photo, copies.first!), (.video, video), (.audio, audio), (.doc, doc)] {
             let item = try await upload.upload(url, as: kind)

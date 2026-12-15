@@ -36,6 +36,36 @@ import Foundation
         precondition(photoAddress.isMine(userID: 41, fromID: nil) && !photoAddress.isMine(userID: 42, fromID: 42))
         precondition(photoAddress.mutation(text: "Новое").form == ["owner_id":"41","photo_id":"7","caption":"Новое"])
         precondition(photoAddress.mutation(text: nil).method == "Photos.delete")
+        let myPage = try ShareDestination.page.request(for: target, message: "", key: nil, randomID: 1)
+        precondition(myPage.method == "Wall.repost" && myPage.form == ["object":"wall-2_11", "message":""])
+        let group = try ShareDestination.group(17, "Тест").request(for: target, message: " + тест ", key: nil, randomID: 1)
+        precondition(group.form == ["group_id":"17", "as_group":"1", "object":"wall-2_11", "message":"+ тест"])
+        let peer = try decode(OVKExtendedList<SharePeer>.self,
+            #"{"profiles":[{"id":44,"first_name":"Анна"}],"items":[{"conversation":{"peer":{"id":2000000002},"chat_settings":{"title":"Группа"}}},{"conversation":{"peer":{"id":44}}},{"conversation":{"peer":{"id":12},"can_write":{"allowed":0}}}]}"#)
+        let recipients = peer.items!.compactMap { $0.destination(in: peer) }
+        precondition(recipients == [.chat(2000000002, "Группа"), .chat(44, "Анна")])
+        let chat = try recipients[0].request(for: photoAddress, message: "", key: "key", randomID: 927)
+        precondition(chat.method == "Messages.send" && chat.form == ["attachment":"photo41_7_key","message":"","peer_id":"2000000002","random_id":"927"])
+        let postToChat = try recipients[1].request(for: target, message: "Открыть", key: nil, randomID: 101)
+        precondition(postToChat.form["attachment"] == "wall-2_11")
+        let photoToPage = try ShareDestination.page.request(for: photoAddress, message: "", key: "key", randomID: 1)
+        precondition(photoToPage.form["object"] == "photo41_7")
+        precondition((try? ShareDestination.group(-4,"").request(for: target, message: "", key: nil, randomID: 1)) == nil)
+        let receipt = try decode(RepostReceipt.self, #"{"success":1,"post_id":39,"reposts_count":6}"#)
+        precondition(receipt.confirmed && receipt.reposts_count == 6)
+        let counters = try decode([String: OVKCounters].self, #"{"friends":"953","followers":182}"#)
+        precondition(counters["friends"]?.count == 953 && counters["followers"]?.count == 182)
+        let city = try decode(OVKWallPost.self, #"{"id":2,"geo":{"coordinates":"56.84,60.61"}}"#)
+        precondition(city.geo?.fields(title: " Центр ") == ["lat":"56.84","long":"60.61","place_name":"Центр"])
+        let point = try decode(PostLocation.self, #"{"coordinates":{"latitude":-12.5,"longitude":0}}"#)
+        precondition(point.mapURL?.scheme == "https" && point.longitude == 0)
+        precondition(PostLocation(90.001, 12) == nil && PostLocation(0, -181) == nil)
+        let docs = try decode([OVKDocument].self, #"[{"is_hidden":1},{"is_hidden":0,"is_private":true},{"is_hidden":0},{"is_public":true},{}]"#)
+        precondition(docs.map(\.visiblyPublic) == [false, false, true, true, false])
+        var gallery = [photo]
+        WallEvent(target: photoAddress, change: .likes(OVKCounters(count: 4, userLikes: 1))).apply(to: &gallery)
+        WallEvent(target: photoAddress, change: .comments(7)).apply(to: &gallery)
+        precondition(gallery[0].likes?.userLikes == 1 && gallery[0].comments?.count == 7)
         let likes = try decode(WallLikeResult.self, #"{"likes":0}"#)
         precondition(likes.count == 0)
         precondition((try? decode(WallLikeResult.self, #"{"error":1}"#)) == nil)
@@ -45,6 +75,9 @@ import Foundation
         precondition(!refused.confirms(target))
         var posts = [post, other]
         var comments = [comment]
+        let presentation = post.attachments!.first!.presentationID
+        WallEvent(target: target, change: .reposts(6)).apply(to: &posts, owner: nil)
+        precondition(posts[0].reposts?.count == 6 && posts[1] == other)
         let edited = WallEvent(target: target, change: .text("Изменено"))
         edited.apply(to: &posts, owner: nil)
         precondition(posts[0].text == "Изменено" && posts[0].attachments == post.attachments && posts[1] == other)
@@ -52,6 +85,7 @@ import Foundation
         precondition(posts[0].likes?.count == 0 && posts[0].likes?.userLikes == 0)
         WallEvent(target: photoAddress, change: .text("Проверка")).apply(to: &posts, owner: nil)
         precondition(posts[0].attachments?.first?.photo?.text == "Проверка")
+        precondition(presentation == posts[0].attachments?.first?.presentationID)
         WallEvent(target: photoAddress, change: .deleted).apply(to: &posts, owner: nil)
         precondition(posts[0].attachments?.isEmpty == true)
         let deletion = WallEvent(target: address, change: .deleted)
@@ -60,6 +94,6 @@ import Foundation
         precondition(comments.isEmpty && posts.count == 2)
         WallEvent(target: target, change: .deleted).apply(to: &posts, owner: nil)
         precondition(posts == [other])
-        print("Проверены права автора, лайки, ответы, правки, удаление и выбор размера фото.")
+        print("Проверены права автора, лайки, ответы, правки, удаление, фото, репосты, файлы и координаты.")
     }
 }

@@ -12,11 +12,13 @@ struct WallPostEditor: View {
     @State private var posting = false
     @State private var uploadStatus: String?
     @State private var publishError: String?
-    let includePlace: Bool
+    @State private var includePlace: Bool
+    @State private var point: PostLocation?
+    @State private var mapOpen = false
     let onPublished: () -> Void
 
     init(pickPhoto: Bool = false, includePlace: Bool = false, onPublished: @escaping () -> Void) {
-        self.includePlace = includePlace
+        _includePlace = State(initialValue: includePlace)
         _openPhotos = State(initialValue: pickPhoto)
         self.onPublished = onPublished
     }
@@ -24,8 +26,17 @@ struct WallPostEditor: View {
     private var message: String {
         let location = place.trimmingCharacters(in: .whitespacesAndNewlines)
         let message = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        // Место вводится вручную, геолокация устройства не запрашивается.
-        guard includePlace, !location.isEmpty else { return message }
+        guard includePlace else { return message }
+        if let point {
+            // Wall.post требует текст или вложение даже при наличии lat/long.
+            // Серверы с проверкой if ($lat && $long) теряют точки на осях.
+            if point.latitude == 0 || point.longitude == 0 {
+                return [message, location, point.mapURL?.absoluteString ?? point.coordinates]
+                    .filter { !$0.isEmpty }.joined(separator: "\n")
+            }
+            return message.isEmpty && attachments.items.isEmpty ? "📍 " + (location.isEmpty ? point.coordinates : location) : message
+        }
+        guard !location.isEmpty else { return message }
         return [message, "📍 " + location].filter { !$0.isEmpty }.joined(separator: "\n")
     }
 
@@ -41,7 +52,16 @@ struct WallPostEditor: View {
                     .font(.callout).foregroundStyle(.red).textSelection(.enabled).lineLimit(5)
             }
             if includePlace {
-                TextField("Место в тексте записи", text: $place).textFieldStyle(.roundedBorder)
+                TextField("Название места", text: $place).textFieldStyle(.roundedBorder)
+                HStack {
+                    Button { mapOpen = true } label: {
+                        Label(point?.coordinates ?? "Выбрать точку на карте", systemImage: "mappin.and.ellipse")
+                    }
+                    Spacer()
+                    Button { point = nil; place = ""; includePlace = false } label: {
+                        Image(systemName: "xmark.circle.fill")
+                    }.accessibilityLabel("Убрать место")
+                }
             }
             TextEditor(text: $text)
                 .padding(10)
@@ -50,6 +70,11 @@ struct WallPostEditor: View {
             AttachmentTray(draft: $attachments).disabled(busy)
             HStack {
                 AttachmentPickerButton(draft: $attachments).disabled(busy)
+                if !includePlace {
+                    Button { includePlace = true; mapOpen = true } label: {
+                        Label("Место", systemImage: "mappin")
+                    }.disabled(busy)
+                }
                 Spacer()
                 Text("\(attachments.items.count)/\(WallDraft.limit)").font(.caption).foregroundStyle(.secondary)
             }
@@ -76,6 +101,7 @@ struct WallPostEditor: View {
             ToolbarItem(placement: .confirmationAction) { publish }
         }
         #endif
+        .sheet(isPresented: $mapOpen) { LocationPicker(initial: point) { point = $0 } }
         .importPhotos(isPresented: $openPhotos, limit: attachments.remaining) { urls in
             Task { await addProfilePhotos(urls) }
         }
@@ -112,6 +138,7 @@ struct WallPostEditor: View {
         defer { posting = false }
         do {
             if let userId = session.currentUser?.id { form["owner_id"] = String(userId) }
+            if let point, includePlace { form.merge(point.fields(title: place)) { _, new in new } }
             let result: OpenVKResponse<OVKFlexibleResult> = try await session.client.postMethod("Wall.post", form: form)
             guard result.response?.success == true else { throw OpenVKError.invalidResponse }
             onPublished()

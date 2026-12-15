@@ -251,53 +251,42 @@ struct LegacySideMenu: View {
     var body: some View {
         VStack(spacing: 0) {
             VStack(alignment: .leading, spacing: 16) {
-                Button {
-                    profileReset = UUID()
-                    selection = .profile
-                    withAnimation { isOpen = false }
-                } label: {
-                    HStack(spacing: 12) {
-                        AsyncImage(url: session.currentUser?.avatarURL) { image in
-                            image.resizable().scaledToFill()
-                        } placeholder: {
-                            Image(systemName: "person.crop.circle.fill")
-                                .resizable()
-                                .foregroundStyle(.white.opacity(0.55))
+                HStack(spacing: 2) {
+                    Button {
+                        profileReset = UUID()
+                        selection = .profile
+                        withAnimation { isOpen = false }
+                    } label: {
+                        HStack(spacing: 12) {
+                            AsyncImage(url: session.currentUser?.avatarURL) { image in
+                                image.resizable().scaledToFill()
+                            } placeholder: {
+                                Image(systemName: "person.crop.circle.fill")
+                                    .resizable()
+                                    .foregroundStyle(.white.opacity(0.55))
+                            }
+                            .frame(width: 48, height: 48)
+                            .clipShape(Circle())
+
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(session.currentUser?.displayName ?? "OpenVK")
+                                    .font(.system(size: 17, weight: .semibold))
+                                    .lineLimit(1)
+                                Text(session.server)
+                                    .font(.caption)
+                                    .foregroundStyle(.white.opacity(0.62))
+                                    .lineLimit(1)
+                            }
+
+                            Spacer()
                         }
-                        .frame(width: 48, height: 48)
-                        .clipShape(Circle())
-
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(session.currentUser?.displayName ?? "OpenVK")
-                                .font(.system(size: 17, weight: .semibold))
-                                .lineLimit(1)
-                            Text(session.server)
-                                .font(.caption)
-                                .foregroundStyle(.white.opacity(0.62))
-                                .lineLimit(1)
-                        }
-
-                        Spacer()
-
-                        Image(systemName: "camera.fill")
-                            .foregroundStyle(.white.opacity(0.65))
+                        .contentShape(Rectangle())
                     }
-                    .contentShape(Rectangle())
+                    .buttonStyle(.plain)
+                    .accessibilityHint("Открыть свой профиль")
+                    AvatarButton(profileReset: $profileReset).foregroundStyle(.white.opacity(0.72))
                 }
-                .buttonStyle(.plain)
-                .accessibilityHint("Открыть свой профиль")
-
-                HStack(spacing: 8) {
-                    Image(systemName: "magnifyingglass")
-                    Text("Поиск")
-                    Spacer()
-                }
-                .font(.system(size: 16))
-                .foregroundStyle(.white.opacity(0.55))
-                .padding(.horizontal, 12)
-                .frame(height: 38)
-                .background(Color.white.opacity(0.08))
-                .clipShape(RoundedRectangle(cornerRadius: 6))
+                SearchButton().foregroundStyle(.white.opacity(0.72))
             }
             .padding(.horizontal, 16)
             .padding(.top, 54)

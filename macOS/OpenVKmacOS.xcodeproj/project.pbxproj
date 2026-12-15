@@ -30,6 +30,11 @@
 		600FF111C0DE002600CAFE01 /* WallDiscussion.swift in Sources */ = {isa = PBXBuildFile; fileRef = 600FF111C0DE002600CAFE02 /* WallDiscussion.swift */; };
 		67A0C0D1001A002612AAFF01 /* WallMedia.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67A0C0D1001A002612AAFF02 /* WallMedia.swift */; };
 		67A0C0D6001A002612AAFF01 /* WallMutations.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67A0C0D6001A002612AAFF02 /* WallMutations.swift */; };
+		67A0C0E1001A002612AAFF01 /* SocialAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67A0C0E1001A002612AAFF02 /* SocialAPI.swift */; };
+		67A0C0E2001A002612AAFF01 /* Repost.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67A0C0E2001A002612AAFF02 /* Repost.swift */; };
+		67A0C0E3001A002612AAFF01 /* ProfileDirectory.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67A0C0E3001A002612AAFF02 /* ProfileDirectory.swift */; };
+		67A0C0E4001A002612AAFF01 /* Explore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67A0C0E4001A002612AAFF02 /* Explore.swift */; };
+		67A0C0E5001A002612AAFF01 /* LocationPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67A0C0E5001A002612AAFF02 /* LocationPicker.swift */; };
 		67A0C0D7001A002612AAFF01 /* WallControls.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67A0C0D7001A002612AAFF02 /* WallControls.swift */; };
 		67A0C0D8001A002612AAFF01 /* PhotoViewer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67A0C0D8001A002612AAFF02 /* PhotoViewer.swift */; };
 		67A0C0D2001A002612AAFF01 /* AttachmentPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67A0C0D2001A002612AAFF02 /* AttachmentPicker.swift */; };
@@ -47,6 +52,11 @@
 		600FF111C0DE002600CAFE02 /* WallDiscussion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ../Shared/WallDiscussion.swift; sourceTree = SOURCE_ROOT; };
 		67A0C0D1001A002612AAFF02 /* WallMedia.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ../Shared/WallMedia.swift; sourceTree = SOURCE_ROOT; };
 		67A0C0D6001A002612AAFF02 /* WallMutations.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ../Shared/WallMutations.swift; sourceTree = SOURCE_ROOT; };
+		67A0C0E1001A002612AAFF02 /* SocialAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ../Shared/SocialAPI.swift; sourceTree = SOURCE_ROOT; };
+		67A0C0E2001A002612AAFF02 /* Repost.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ../Shared/Repost.swift; sourceTree = SOURCE_ROOT; };
+		67A0C0E3001A002612AAFF02 /* ProfileDirectory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ../Shared/ProfileDirectory.swift; sourceTree = SOURCE_ROOT; };
+		67A0C0E4001A002612AAFF02 /* Explore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ../Shared/Explore.swift; sourceTree = SOURCE_ROOT; };
+		67A0C0E5001A002612AAFF02 /* LocationPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ../Shared/LocationPicker.swift; sourceTree = SOURCE_ROOT; };
 		67A0C0D7001A002612AAFF02 /* WallControls.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ../Shared/WallControls.swift; sourceTree = SOURCE_ROOT; };
 		67A0C0D8001A002612AAFF02 /* PhotoViewer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ../Shared/PhotoViewer.swift; sourceTree = SOURCE_ROOT; };
 		67A0C0D2001A002612AAFF02 /* AttachmentPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ../Shared/AttachmentPicker.swift; sourceTree = SOURCE_ROOT; };
@@ -137,6 +147,11 @@
 				600FF111C0DE002600CAFE02 /* WallDiscussion.swift */,
 				67A0C0D1001A002612AAFF02 /* WallMedia.swift */,
 				67A0C0D6001A002612AAFF02 /* WallMutations.swift */,
+				67A0C0E1001A002612AAFF02 /* SocialAPI.swift */,
+				67A0C0E2001A002612AAFF02 /* Repost.swift */,
+				67A0C0E3001A002612AAFF02 /* ProfileDirectory.swift */,
+				67A0C0E4001A002612AAFF02 /* Explore.swift */,
+				67A0C0E5001A002612AAFF02 /* LocationPicker.swift */,
 				67A0C0D7001A002612AAFF02 /* WallControls.swift */,
 				67A0C0D8001A002612AAFF02 /* PhotoViewer.swift */,
 				67A0C0D2001A002612AAFF02 /* AttachmentPicker.swift */,
@@ -271,6 +286,11 @@
 				600FF111C0DE002600CAFE01 /* WallDiscussion.swift in Sources */,
 				67A0C0D1001A002612AAFF01 /* WallMedia.swift in Sources */,
 				67A0C0D6001A002612AAFF01 /* WallMutations.swift in Sources */,
+				67A0C0E1001A002612AAFF01 /* SocialAPI.swift in Sources */,
+				67A0C0E2001A002612AAFF01 /* Repost.swift in Sources */,
+				67A0C0E3001A002612AAFF01 /* ProfileDirectory.swift in Sources */,
+				67A0C0E4001A002612AAFF01 /* Explore.swift in Sources */,
+				67A0C0E5001A002612AAFF01 /* LocationPicker.swift in Sources */,
 				67A0C0D7001A002612AAFF01 /* WallControls.swift in Sources */,
 				67A0C0D8001A002612AAFF01 /* PhotoViewer.swift in Sources */,
 				67A0C0D2001A002612AAFF01 /* AttachmentPicker.swift in Sources */,
@@ -303,6 +323,7 @@
 					arm64,
 					x86_64,
 				);
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = OpenVKmacOS/Resources/OpenVKmacOS.entitlements;
 				CODE_SIGN_STYLE = Automatic;
@@ -400,6 +421,7 @@
 					arm64,
 					x86_64,
 				);
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = OpenVKmacOS/Resources/OpenVKmacOS.entitlements;
 				CODE_SIGN_STYLE = Automatic;

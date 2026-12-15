@@ -37,6 +37,7 @@ enum ComposerMediaKind: String, CaseIterable, Identifiable {
 struct OVKDocument: Decodable, Hashable {
     let id: Int?
     let ownerID: Int?
+    let visiblyPublic: Bool
     let title: String
     let size: Int?
     let ext: String?
@@ -44,7 +45,7 @@ struct OVKDocument: Decodable, Hashable {
     let accessKey: String?
 
     private enum Keys: String, CodingKey {
-        case id, did, title, size, ext, url
+        case id, did, title, size, ext, url, is_hidden, is_public, is_private
         case owner = "owner_id"
         case accessKey = "access_key"
     }
@@ -54,6 +55,15 @@ struct OVKDocument: Decodable, Hashable {
         func int(_ key: Keys) -> Int? {
             (try? c.decode(Int.self, forKey: key)) ?? (try? c.decode(String.self, forKey: key)).flatMap(Int.init)
         }
+        func flag(_ key: Keys) -> Bool? {
+            (try? c.decode(Bool.self, forKey: key)) ?? int(key).map { $0 == 1 }
+        }
+        let hidden = flag(.is_hidden)
+        let isPublic = flag(.is_public)
+        let isPrivate = flag(.is_private)
+        // В общем списке не показываем приватные файлы или документы со скрытым автором.
+        visiblyPublic = hidden != true && isPublic != false && isPrivate != true &&
+            (hidden == false || isPublic == true || isPrivate == false)
         id = int(.id) ?? int(.did)
         // В OpenVK owner_id документа может отличаться от ID текущего пользователя.
         ownerID = int(.owner)

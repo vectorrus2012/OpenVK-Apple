@@ -227,12 +227,17 @@ struct WallPostCard: View {
                 Text(text).fixedSize(horizontal: false, vertical: true).textSelection(.enabled)
                 #endif
             }
-            ForEach(post.attachments ?? [], id: \.self) { WallMediaView(attachment: $0) }
+            if let point = post.geo, let url = point.mapURL {
+                Link(destination: url) {
+                    Label(point.name ?? point.coordinates, systemImage: "mappin.and.ellipse")
+                }.buttonStyle(.plain).foregroundStyle(Color.accentColor)
+            }
+            ForEach(post.attachments ?? [], id: \.presentationID) { WallMediaView(attachment: $0) }
             ForEach(post.copies ?? [], id: \.timelineID) { copy in
                 VStack(alignment: .leading, spacing: 5) {
                     if let id = copy.authorId { WallAuthorButton(author: .fallback(id), date: copy.date) }
                     if let text = copy.text, !text.isEmpty { Text(text) }
-                    ForEach(copy.attachments ?? [], id: \.self) { WallMediaView(attachment: $0) }
+                    ForEach(copy.attachments ?? [], id: \.presentationID) { WallMediaView(attachment: $0) }
                 }
                 .padding(.leading, 8)
                 .overlay(alignment: .leading) { Rectangle().fill(Color.secondary.opacity(0.3)).frame(width: 2) }
@@ -241,6 +246,9 @@ struct WallPostCard: View {
                 if let reply {
                     Button(action: reply) {
                         Label("Ответить", systemImage: "arrowshape.turn.up.left")
+                            #if os(watchOS)
+                            .labelStyle(.iconOnly)
+                            #endif
                             .frame(minHeight: 32).contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
@@ -249,9 +257,7 @@ struct WallPostCard: View {
                     WallCommentsButton(post: post, owner: wallOwner, author: author)
                 }
                 Spacer(minLength: 0)
-                #if !os(watchOS)
-                Label("\(post.reposts?.count ?? 0)", systemImage: "arrowshape.turn.up.right")
-                #endif
+                if let target { RepostButton(target: target, count: post.reposts?.count ?? 0) }
                 if let target { WallLikeButton(target: target, likes: post.likes) }
             }
             #if os(watchOS)

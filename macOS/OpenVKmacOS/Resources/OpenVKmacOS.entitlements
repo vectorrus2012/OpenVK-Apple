@@ -7,6 +7,8 @@
     <true/>
     <key>com.apple.security.network.client</key>
     <true/>
+    <key>com.apple.security.personal-information.location</key>
+    <true/>
     <!-- Audio/video/photo uploads use only files explicitly selected by the user. -->
     <key>com.apple.security.files.user-selected.read-only</key>
     <true/>

@@ -27,6 +27,11 @@ targets:
       - path: ../Shared/WallDiscussion.swift
       - path: ../Shared/WallMedia.swift
       - path: ../Shared/WallMutations.swift
+      - path: ../Shared/SocialAPI.swift
+      - path: ../Shared/Repost.swift
+      - path: ../Shared/ProfileDirectory.swift
+      - path: ../Shared/Explore.swift
+      - path: ../Shared/LocationPicker.swift
       - path: ../Shared/WallControls.swift
       - path: ../Shared/PhotoViewer.swift
       - path: ../Shared/AttachmentPicker.swift

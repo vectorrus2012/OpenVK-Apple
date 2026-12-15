@@ -158,6 +158,9 @@ struct PhotoViewer: View {
                     Text(caption).font(.callout).frame(maxWidth: .infinity, alignment: .leading)
                 }.frame(maxHeight: 66).padding(.horizontal, 12)
             }
+            if let photo = current, let target = photo.wallTarget {
+                PhotoActions(photo: photo, target: target).id(target)
+            }
             #if !os(iOS)
             if photos.count > 1 {
                 HStack {
@@ -281,20 +284,6 @@ private struct ZoomPhoto: View {
                 .updating($pinch) { value, state, _ in state = value }
                 .onEnded { value in setZoom(zoom * value) })
             #endif
-            .overlay(alignment: .bottomTrailing) {
-                HStack(spacing: 0) {
-                    Button { setZoom(zoom / 1.5) } label: {
-                        Image(systemName: "minus.magnifyingglass").frame(width: 38, height: 36)
-                    }.disabled(zoom == 1).accessibilityLabel("Уменьшить")
-                    Button { setZoom(zoom * 1.5) } label: {
-                        Image(systemName: "plus.magnifyingglass").frame(width: 38, height: 36)
-                    }.disabled(zoom == 6).accessibilityLabel("Увеличить")
-                }
-                .buttonStyle(.plain)
-                .foregroundStyle(Color.white)
-                .background(Color.black.opacity(0.55), in: Capsule())
-                .padding(6)
-            }
         }
     }
 
@@ -320,5 +309,173 @@ private struct ZoomPhoto: View {
         let y = size.height * (magnification - 1) / 2
         return CGSize(width: min(x, max(-x, origin.width + translation.width)),
                       height: min(y, max(-y, origin.height + translation.height)))
+    }
+}
+
+private struct PhotoActions: View {
+    @EnvironmentObject private var session: WallSession
+    let photo: OVKPhoto
+    let target: WallTarget
+    @State private var comments = false
+    @State private var refreshing = true
+
+    var body: some View {
+        HStack(spacing: 4) {
+            Button { comments = true } label: {
+                Label(photo.comments?.count.map(String.init) ?? "", systemImage: "bubble.left")
+                    .frame(minWidth: 32, minHeight: 36)
+            }
+            .accessibilityLabel("Комментарии к фотографии")
+            .buttonStyle(.plain)
+            .sheet(isPresented: $comments) {
+                PhotoDiscussion(target: target).foregroundStyle(.primary)
+            }
+            Spacer(minLength: 0)
+            RepostButton(target: target, key: photo.accessKey)
+            Spacer(minLength: 0)
+            WallLikeButton(target: target, likes: photo.likes).disabled(refreshing)
+        }
+        #if os(watchOS)
+        .font(.caption2)
+        #else
+        .padding(.horizontal, 22)
+        .padding(.vertical, 6)
+        #endif
+        .task { await refresh() }
+        .onReceive(session.wallEvents) { event in
+            if event.target == target, case .comments = event.change { commentsChanged = true }
+        }
+    }
+
+    @State private var commentsChanged = false
+
+    // В некоторых версиях Photos.getById поле user_likes всегда равно нулю.
+    private func refresh() async {
+        struct LikeStatus: Decodable { let liked: Int }
+        defer { refreshing = false }
+        let suffix = photo.accessKey.flatMap { $0.isEmpty ? nil : "_" + $0 } ?? ""
+        let ref = "\(target.owner)_\(target.id)" + suffix
+        let query = ["photos": ref, "extended": "1", "photo_sizes": "1"]
+        let result: OpenVKResponse<OVKList<OVKPhoto>>? = try? await session.client.method("Photos.getById", query: query)
+        let item = result?.response?.items?.first { $0.wallTarget == target }
+        guard !Task.isCancelled else { return }
+        if !commentsChanged, let count = item?.comments?.count {
+            session.wallEvents.send(WallEvent(target: target, change: .comments(count)))
+        }
+        var state = target.likeForm
+        if let uid = session.currentUser?.id { state["user_id"] = String(uid) }
+        let status: OpenVKResponse<LikeStatus>? = try? await session.client.method("Likes.isLiked", query: state)
+        guard !Task.isCancelled else { return }
+        let count = item?.likes?.count ?? photo.likes?.count
+        let liked = status?.response?.liked ?? item?.likes?.userLikes ?? photo.likes?.userLikes
+        session.wallEvents.send(WallEvent(target: target, change: .likes(OVKCounters(count: count, userLikes: liked))))
+    }
+}
+
+private struct PhotoDiscussion: View {
+    @EnvironmentObject private var session: WallSession
+    @Environment(\.dismiss) private var dismiss
+    @AppStorage("ovk.showErrors") private var showErrors = true
+    let target: WallTarget
+    @State private var draft = ""
+    @State private var items: [OVKWallPost] = []
+    @State private var authors = WallAuthors()
+    @State private var more = false
+    @State private var offset = 0
+    @State private var busy = false
+    @State private var failure: String?
+
+    var body: some View {
+        SocialSheet {
+            VStack(spacing: 0) {
+                List {
+                    #if os(watchOS)
+                    editor
+                    #endif
+                    ForEach(items) { comment in
+                        VStack(alignment: .leading, spacing: 5) {
+                            WallAuthorButton(author: authors.author(comment), date: comment.date)
+                            if let text = comment.text { Text(text) }
+                            ForEach(comment.attachments ?? [], id: \.presentationID) { WallMediaView(attachment: $0) }
+                        }
+                    }
+                    if busy { ProgressView() }
+                    else if let failure {
+                        if showErrors { Text(failure).font(.caption) }
+                        Button("Обновить комментарии") { Task { await load(reset: true) } }
+                    } else if items.isEmpty {
+                        Text("Комментариев пока нет").foregroundStyle(.secondary)
+                    } else if more {
+                        Button("Загрузить ещё") { Task { await load(reset: false) } }
+                    }
+                }
+                .wallNavigation()
+                #if !os(watchOS)
+                Divider()
+                editor.padding()
+                #endif
+            }
+            .navigationTitle("Комментарии к фото")
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Готово") { dismiss() } } }
+            .task { await load(reset: true) }
+        }
+    }
+
+    private var editor: some View {
+        HStack {
+            TextField("Комментарий", text: $draft)
+                #if !os(watchOS)
+                .textFieldStyle(.roundedBorder)
+                #endif
+            Button { Task { await send() } } label: {
+                Image(systemName: "arrow.up.circle.fill").font(.title2)
+            }.buttonStyle(.plain).accessibilityLabel("Отправить")
+                .disabled(draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+        }.disabled(busy)
+    }
+
+    private func load(reset: Bool) async {
+        guard !busy else { return }
+        busy = true
+        failure = nil
+        defer { busy = false }
+        var query = target.ids
+        let start = reset ? 0 : offset
+        query["offset"] = String(start)
+        query["count"] = "30"
+        query["fields"] = "photo_100"
+        query["extended"] = "1"
+        query["sort"] = "desc"
+        do {
+            let response: OpenVKResponse<OVKExtendedList<OVKWallPost>> =
+                try await session.client.method("Photos.getComments", query: query)
+            guard let page = response.response, let batch = page.items else { throw WallActionError.unconfirmed }
+            if reset { items = []; authors = WallAuthors() }
+            authors.add(page)
+            var seen = Set(items.map(\.id))
+            let added = batch.filter { seen.insert($0.id).inserted }
+            items += added
+            offset = start + batch.count
+            more = !added.isEmpty && (page.count.map { $0 > offset } ?? (batch.count == 30))
+            if let total = page.count { session.wallEvents.send(WallEvent(target: target, change: .comments(total))) }
+        } catch { if !Task.isCancelled { failure = WallError.describe(error) } }
+    }
+
+    private func send() async {
+        let text = draft.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !busy, !text.isEmpty else { return }
+        busy = true
+        var form = target.ids
+        form["message"] = text
+        do {
+            let result: OpenVKResponse<CreatedComment> = try await session.client.postMethod("Photos.createComment", form: form)
+            guard result.response?.accepted == true else { throw WallActionError.unconfirmed }
+            draft = ""
+            busy = false
+            await load(reset: true)
+        } catch {
+            busy = false
+            failure = WallError.describe(error)
+        }
     }
 }

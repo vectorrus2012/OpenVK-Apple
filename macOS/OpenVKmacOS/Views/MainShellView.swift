@@ -58,37 +58,41 @@ struct MainShellView: View {
     var body: some View {
         NavigationSplitView {
             VStack(spacing: 0) {
-                Button {
-                    selection = .profile
-                    profileReset = UUID()
-                } label: {
-                    HStack(spacing: 10) {
-                        AsyncImage(url: session.currentUser?.avatarURL) { image in
-                            image.resizable().scaledToFill()
-                        } placeholder: {
-                            Image(systemName: "person.crop.circle.fill")
-                                .resizable()
-                                .foregroundStyle(.secondary)
-                        }
-                        .frame(width: 38, height: 38)
-                        .clipShape(Circle())
+                HStack(spacing: 2) {
+                    Button {
+                        selection = .profile
+                        profileReset = UUID()
+                    } label: {
+                        HStack(spacing: 10) {
+                            AsyncImage(url: session.currentUser?.avatarURL) { image in
+                                image.resizable().scaledToFill()
+                            } placeholder: {
+                                Image(systemName: "person.crop.circle.fill")
+                                    .resizable()
+                                    .foregroundStyle(.secondary)
+                            }
+                            .frame(width: 38, height: 38)
+                            .clipShape(Circle())
 
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(session.currentUser?.displayName ?? "OpenVK")
-                                .font(.headline)
-                                .lineLimit(1)
-                            Text(session.server)
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                                .lineLimit(1)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(session.currentUser?.displayName ?? "OpenVK")
+                                    .font(.headline)
+                                    .lineLimit(1)
+                                Text(session.server)
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                                    .lineLimit(1)
+                            }
+                            Spacer()
                         }
-                        Spacer()
+                        .padding(12)
+                        .contentShape(Rectangle())
                     }
-                    .padding(12)
-                    .contentShape(Rectangle())
+                    .buttonStyle(.plain)
+                    .accessibilityHint("Открыть свой профиль")
+                    AvatarButton(profileReset: $profileReset).foregroundStyle(.secondary).padding(.trailing, 4)
                 }
-                .buttonStyle(.plain)
-                .accessibilityHint("Открыть свой профиль")
+                SearchButton().padding(.horizontal, 12).padding(.bottom, 6)
 
                 List(AppSection.allCases, selection: $selection) { section in
                     Label(section.rawValue, systemImage: section.icon)

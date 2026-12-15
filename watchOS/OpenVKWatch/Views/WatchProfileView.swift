@@ -37,6 +37,7 @@ struct WatchUserProfileView: View {
     var body: some View {
         List {
             profileHeader
+            ProfileInfoButton(user: user)
 
             Section("Стена") {
                 if posts.isEmpty && !isLoading {

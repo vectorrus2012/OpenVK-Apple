@@ -35,9 +35,18 @@ struct OVKCounters: Decodable, Hashable {
             count = c.wallNumber(.count)
             userLikes = c.wallNumber(.userLikes)
         } else {
-            count = try? decoder.singleValueContainer().decode(Int.self)
+            let value = try decoder.singleValueContainer()
+            count = (try? value.decode(Int.self)) ?? (try? value.decode(String.self)).flatMap(Int.init)
             userLikes = nil
         }
+    }
+}
+
+// При обновлении лайков SwiftUI должен сохранить экран открытой фотографии.
+extension OVKAttachment {
+    var presentationID: AnyHashable {
+        if let target = photo?.wallTarget { return AnyHashable(target) }
+        return AnyHashable(self)
     }
 }
 
@@ -161,7 +170,7 @@ enum WallActionError: LocalizedError {
 
 struct WallEvent {
     enum Change {
-        case text(String), deleted, likes(OVKCounters), comments(Int)
+        case text(String), deleted, likes(OVKCounters), comments(Int), reposts(Int)
     }
     let target: WallTarget
     let change: Change
@@ -180,6 +189,7 @@ struct WallEvent {
         case .text(let value): items[i].text = value
         case .deleted: items.remove(at: i)
         case .likes(let likes): items[i].likes = likes
+        case .reposts(let count): items[i].reposts = OVKCounters(count: count)
         case .comments(let count): items[i].comments = OVKCounters(count: count)
         }
     }
@@ -192,6 +202,8 @@ struct WallEvent {
             switch change {
             case .deleted: return nil
             case .text(let caption): value.photo?.text = caption
+            case .likes(let likes): value.photo?.likes = likes
+            case .comments(let count): value.photo?.comments = OVKCounters(count: count)
             default: break
             }
             return value
@@ -202,9 +214,61 @@ struct WallEvent {
         guard target.kind == .photo else { return }
         switch change {
         case .deleted: photos.removeAll { $0.wallTarget == target }
+        case .likes(let likes):
+            for i in photos.indices where photos[i].wallTarget == target { photos[i].likes = likes }
+        case .comments(let count):
+            for i in photos.indices where photos[i].wallTarget == target { photos[i].comments = OVKCounters(count: count) }
         case .text(let caption):
             for i in photos.indices where photos[i].wallTarget == target { photos[i].text = caption }
         default: break
         }
+    }
+}
+
+/// OpenVK возвращает «lat,lon», другие серверы — пару полей или строку с пробелом.
+struct PostLocation: Hashable, Decodable {
+    let latitude: Double
+    let longitude: Double
+    let name: String?
+
+    init?(_ lat: Double, _ lon: Double, name: String? = nil) {
+        guard (-90...90).contains(lat), (-180...180).contains(lon) else { return nil }
+        latitude = lat
+        longitude = lon
+        self.name = name
+    }
+
+    private struct Pair: Decodable {
+        let latitude: Double?
+        let longitude: Double?
+        let title: String?
+    }
+    private enum Keys: String, CodingKey { case coordinates, name, place, lat, lng, long, lon }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: Keys.self)
+        let pair = try? c.decode(Pair.self, forKey: .coordinates)
+        let place = try? c.decode(Pair.self, forKey: .place)
+        let raw = (try? c.decode(String.self, forKey: .coordinates)) ?? ""
+        let parts = raw.split { $0 == "," || $0.isWhitespace }.map(String.init)
+        func number(_ k: Keys) -> Double? {
+            (try? c.decode(Double.self, forKey: k)) ?? (try? c.decode(String.self, forKey: k)).flatMap(Double.init)
+        }
+        let lat = pair?.latitude ?? number(.lat) ?? (parts.count == 2 ? Double(parts[0]) : nil)
+        let lng = number(.lng) ?? number(.lon) ?? number(.long)
+        let lon = pair?.longitude ?? lng ?? (parts.count == 2 ? Double(parts[1]) : nil)
+        let title = (try? c.decode(String.self, forKey: .name)) ?? place?.title
+        guard let lat, let lon, let point = PostLocation(lat, lon, name: title) else {
+            throw DecodingError.dataCorruptedError(forKey: .coordinates, in: c, debugDescription: "Недопустимая геометка")
+        }
+        self = point
+    }
+
+    var coordinates: String { "\(latitude),\(longitude)" }
+    var mapURL: URL? { URL(string: "https://maps.apple.com/?ll=" + coordinates + "&q=" + coordinates) }
+
+    func fields(title: String) -> [String: String] {
+        let label = title.trimmingCharacters(in: .whitespacesAndNewlines)
+        return ["lat": String(latitude), "long": String(longitude), "place_name": label.isEmpty ? coordinates : label]
     }
 }

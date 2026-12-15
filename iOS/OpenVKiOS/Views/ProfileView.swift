@@ -442,20 +442,15 @@ struct UserProfileView: View {
             }
             PhotoViewer(photos: match.map { [$0] } ?? [], avatarURL: url)
         case .info:
-            NavigationView {
-                List {
-                    Text(person.displayName).font(.headline)
-                    if let handle = person.screenName { Text("@\(handle)") }
-                    if let status = person.status, !status.isEmpty { Text(status) }
-                    if let city = details?.city, !city.isEmpty { Text("Город  \(city)") }
-                    if let birthday = details?.birthday, birthday != "01.01.1970" { Text("День рождения  \(birthday)") }
-                    if let url = profileURL { Link("Открыть в браузере", destination: url) }
-                    Button("Обновить профиль") { sheet = nil; Task { await reload() } }
-                }
-                .navigationTitle("Информация")
-                .navigationBarTitleDisplayMode(.inline)
-                .toolbar { Button("Готово") { sheet = nil } }
-            }.navigationViewStyle(.stack)
+            ProfileDirectory(user: person) {
+                Text(person.displayName).font(.headline)
+                if let handle = person.screenName { Text("@\(handle)") }
+                if let status = person.status, !status.isEmpty { Text(status) }
+                if let city = details?.city, !city.isEmpty { Text("Город  \(city)") }
+                if let birthday = details?.birthday, birthday != "01.01.1970" { Text("День рождения  \(birthday)") }
+                if let url = profileURL { Link("Открыть в браузере", destination: url) }
+                Button("Обновить профиль") { sheet = nil; Task { await reload() } }
+            }
         }
     }
 

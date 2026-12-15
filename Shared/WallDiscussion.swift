@@ -238,7 +238,7 @@ struct WallDiscussion: View {
                                 quote(reply, userID: item.replyToUserID, reader: reader)
                             }
                             if let text = item.text, !text.isEmpty { Text(text) }
-                            ForEach(item.attachments ?? [], id: \.self) { WallMediaView(attachment: $0) }
+                            ForEach(item.attachments ?? [], id: \.presentationID) { WallMediaView(attachment: $0) }
                             if !hasVideo(item) {
                                 ForEach(videos[item.id] ?? [], id: \.self) { WallMediaView(attachment: $0) }
                             }

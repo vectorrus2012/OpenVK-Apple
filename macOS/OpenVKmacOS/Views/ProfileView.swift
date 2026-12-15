@@ -51,6 +51,8 @@ struct UserProfileView: View {
                 externalURL: openVKURL(path: user.screenName ?? "id\(user.id)")
             )
 
+            ProfileInfoButton(user: user)
+
             Section("Медиа") {
                 NavigationLink {
                     AudioLibraryView(owner: .user(user.id, user.displayName))
