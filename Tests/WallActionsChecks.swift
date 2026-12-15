@@ -80,6 +80,33 @@ import Foundation
         precondition(!swipe(160, 85) && !swipe(140, 150))
         precondition(!swipe(0, 20, projected: 300) && !swipe(0, 50, projected: -300))
         precondition(!swipe(0, 180, zoom: 2.5) && !swipe(0, 180, pinching: true))
+        let media = try decode([OVKAttachment].self, #"[{"photo":{"owner_id":41,"id":2,"photo_604":"https://mock.invalid/1"}},{"photo":{"id":3}},{"audio":{"owner_id":41,"id":98}},{"photo":{"owner_id":42,"id":2,"photo_604":"https://mock.invalid/2"}}]"#)
+        let selected = WallGallery(media, selected: 3)!
+        precondition(selected.start == 1 && selected.photos.map(\.ownerId) == [41, 42])
+        precondition(WallGallery(media, selected: 0)?.start == 0)
+        precondition(WallGallery(media, selected: 1) == nil && WallGallery(media, selected: 2) == nil)
+        let linked = WallLinks.attributed("Привет 🙂 https://openvk.org/path?a=1&b=2, затем http://example.com. test@example.org")
+        precondition(linked.runs.compactMap { $0.link?.absoluteString } == ["https://openvk.org/path?a=1&b=2", "http://example.com"])
+        precondition(WallLinks.webURL(URL(string: "file:///private/text")) == nil)
+        precondition(WallLinks.webURL(URL(string: "javascript:alert(1)")) == nil)
+        let groups = try decode([ManagedCommunity].self, #"[{"id":1,"is_admin":1},{"id":2,"is_admin":false},{"id":3,"is_admin":"0"},{"id":4}]"#)
+        precondition(groups.map(\.managed) == [true,false,false,true])
+        var photoDraft = WallDraft()
+        photoDraft.add(ComposerAttachment(token: "photo41_2_key", kind: .photo, title: "", subtitle: "", previewURL: nil))
+        let photoFields = photoDraft.fields(text: " ")!
+        let photoComment = photoAddress.commentForm(photoFields, replyingTo: nil)
+        precondition(photoComment["photo_id"] == String(photoAddress.id) && photoComment["message"] == nil)
+        precondition(photoComment["attachments"] == "photo41_2_key" && photoComment["post_id"] == nil)
+        let delivered = PhotoCommentDelivery(id: 11, author: 42, server: "mock.invalid", fields: photoFields, files: photoDraft.items)
+        precondition(delivered.status(in: [comment]) == .missing)
+        precondition(delivered.status(in: [post, guest]) == .uncertain)
+        var saved = comment
+        saved.text = "Изменено в другом клиенте"
+        precondition(delivered.status(in: [saved]) == .uncertain)
+        saved.attachments = [media[3]]
+        precondition(delivered.status(in: [saved]) == .uncertain)
+        saved.attachments = [media[0]]
+        precondition(delivered.status(in: [saved]) == .verified)
         var gallery = [photo]
         WallEvent(target: photoAddress, change: .likes(OVKCounters(count: 4, userLikes: 1))).apply(to: &gallery)
         WallEvent(target: photoAddress, change: .comments(7)).apply(to: &gallery)

@@ -53,7 +53,7 @@ struct WatchMainMenuView: View {
                         WatchConversationsView()
                     }
                     menuLink("Друзья", icon: "person.2.fill") {
-                        WatchPeopleView()
+                        MyPeople { WatchPeopleView() }
                     }
                     menuLink("Группы", icon: "person.3.fill") {
                         WatchGroupsView()

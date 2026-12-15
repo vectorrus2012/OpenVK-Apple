@@ -299,3 +299,99 @@ enum PhotoSwipe {
             && abs(predicted.height) >= 1.5 * threshold
     }
 }
+
+// Сохраняем порядок вложений, в том числе при повторяющихся снимках.
+// Номер нажатого вложения и номер фото среди остальных снимков могут отличаться.
+struct WallGallery: Identifiable {
+    let id = UUID()
+    let photos: [OVKPhoto]
+    let start: Int
+
+    init?(_ attachments: [OVKAttachment], selected: Int) {
+        var images = [OVKPhoto]()
+        var initial: Int?
+        for (index, item) in attachments.enumerated() {
+            guard let photo = item.photo, photo.bestURL != nil else { continue }
+            if index == selected { initial = images.count }
+            images.append(photo)
+        }
+        guard let initial else { return nil }
+        photos = images
+        start = initial
+    }
+}
+
+enum WallLinks {
+    private static let detector = try? NSDataDetector(types: NSTextCheckingResult.CheckingType.link.rawValue)
+
+    static func webURL(_ url: URL?) -> URL? {
+        guard let url, let scheme = url.scheme?.lowercased(), ["https", "http"].contains(scheme),
+              let host = url.host, !host.isEmpty else { return nil }
+        return url
+    }
+
+    // Не интерпретируем пользовательский текст как Markdown и не запускаем произвольные схемы.
+    static func attributed(_ text: String) -> AttributedString {
+        var result = AttributedString(text)
+        let range = NSRange(text.startIndex..., in: text)
+        for link in detector?.matches(in: text, range: range) ?? [] {
+            guard let url = webURL(link.url), let match = Range(link.range, in: text),
+                  let span = Range(match, in: result) else { continue }
+            result[span].link = url
+        }
+        return result
+    }
+}
+
+// После успешного создания передаём файлы только в тот же комментарий.
+// Проверяем принадлежность по свежей странице обсуждения выбранного фото.
+struct PhotoCommentDelivery {
+    let id: Int
+    let author: Int
+    let server: String
+    let fields: [String: String]
+    let files: [ComposerAttachment]
+
+    enum Status { case verified, missing, uncertain }
+
+    func status(in comments: [OVKWallPost]) -> Status {
+        guard id > 0, author > 0, let item = comments.first(where: { $0.id == id }),
+              item.fromId == author else { return .uncertain }
+        let existing = item.attachments ?? []
+        if existing.isEmpty {
+            let text = (item.text ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+            return text == (fields["message"] ?? "") ? .missing : .uncertain
+        }
+        let tokens = Set(existing.compactMap { attachment -> String? in
+            if let photo = attachment.photo, let owner = photo.ownerId, let id = photo.id {
+                return ComposerMediaKind.photo.token(owner: owner, id: id)
+            }
+            if let video = attachment.video, let owner = video.ownerId, let id = video.id {
+                return ComposerMediaKind.video.token(owner: owner, id: id)
+            }
+            if let audio = attachment.audio, let owner = audio.ownerId, let id = audio.id {
+                return ComposerMediaKind.audio.token(owner: owner, id: id)
+            }
+            if let doc = attachment.doc, let owner = doc.ownerID, let id = doc.id {
+                return ComposerMediaKind.doc.token(owner: owner, id: id)
+            }
+            return nil
+        })
+        return files.allSatisfy { file in
+            tokens.contains { file.token == $0 || file.token.hasPrefix($0 + "_") }
+        } ? .verified : .uncertain
+    }
+}
+
+// Некоторые серверы возвращают только результат filter=admin. Явный отказ
+// в is_admin приоритетнее фильтра, если сервер проигнорировал параметр.
+struct ManagedCommunity: Decodable {
+    let group: OVKGroup
+    let managed: Bool
+    private enum Keys: String, CodingKey { case admin = "is_admin" }
+    init(from decoder: Decoder) throws {
+        group = try OVKGroup(from: decoder)
+        let flags = try decoder.container(keyedBy: Keys.self)
+        managed = !flags.contains(.admin) || flags.wallNumber(.admin) == 1
+    }
+}

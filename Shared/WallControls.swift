@@ -204,6 +204,43 @@ private struct WallTextEditor: View {
 
 // Одна карточка для ленты, стены и начала обсуждения. В обсуждении кнопка
 // «Ответить» фокусирует поле ввода и не открывает ещё одну копию экрана.
+struct WallText: View {
+    private let text: AttributedString
+    init(_ raw: String) {
+        var linked = WallLinks.attributed(raw)
+        for run in linked.runs where run.link != nil {
+            linked[run.range].foregroundColor = Color.accentColor
+            linked[run.range].underlineStyle = .single
+        }
+        text = linked
+    }
+
+    var body: some View {
+        Text(text).fixedSize(horizontal: false, vertical: true)
+            #if !os(watchOS)
+            .textSelection(.enabled)
+            #endif
+    }
+}
+
+struct WallMediaList: View {
+    let items: [OVKAttachment]
+    @EnvironmentObject private var navigation: WallNavigation
+
+    var body: some View {
+        ForEach(items.indices, id: \.self) { position in
+            let item = items[position]
+            if let photo = item.photo, photo.bestURL != nil {
+                WallPhotoButton(photo: photo) {
+                    navigation.photo = WallGallery(items, selected: position)
+                }
+            } else {
+                WallMediaView(attachment: item)
+            }
+        }
+    }
+}
+
 struct WallPostCard: View {
     let post: OVKWallPost
     let author: WallAuthor
@@ -222,9 +259,9 @@ struct WallPostCard: View {
             }
             if let text = post.text, !text.isEmpty {
                 #if os(watchOS)
-                Text(text).font(.caption)
+                WallText(text).font(.caption)
                 #else
-                Text(text).fixedSize(horizontal: false, vertical: true).textSelection(.enabled)
+                WallText(text)
                 #endif
             }
             if let point = post.geo, let url = point.mapURL {
@@ -232,12 +269,12 @@ struct WallPostCard: View {
                     Label(point.name ?? point.coordinates, systemImage: "mappin.and.ellipse")
                 }.buttonStyle(.plain).foregroundStyle(Color.accentColor)
             }
-            ForEach(post.attachments ?? [], id: \.presentationID) { WallMediaView(attachment: $0) }
+            WallMediaList(items: post.attachments ?? [])
             ForEach(post.copies ?? [], id: \.timelineID) { copy in
                 VStack(alignment: .leading, spacing: 5) {
                     if let id = copy.authorId { WallAuthorButton(author: .fallback(id), date: copy.date) }
-                    if let text = copy.text, !text.isEmpty { Text(text) }
-                    ForEach(copy.attachments ?? [], id: \.presentationID) { WallMediaView(attachment: $0) }
+                    if let text = copy.text, !text.isEmpty { WallText(text) }
+                    WallMediaList(items: copy.attachments ?? [])
                 }
                 .padding(.leading, 8)
                 .overlay(alignment: .leading) { Rectangle().fill(Color.secondary.opacity(0.3)).frame(width: 2) }

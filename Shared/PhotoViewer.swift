@@ -68,10 +68,10 @@ struct WallRemoteImage<Content: View>: View {
 
 struct WallPhotoButton: View {
     let photo: OVKPhoto
-    @EnvironmentObject private var navigation: WallNavigation
+    let open: () -> Void
 
     var body: some View {
-        Button { navigation.photo = photo } label: {
+        Button(action: open) {
             if let url = photo.bestURL {
                 #if os(watchOS)
                 WatchCachedImage(url: url) { $0.resizable().scaledToFit() } placeholder: { ProgressView() }
@@ -166,7 +166,7 @@ struct PhotoViewer: View {
             #endif
             if let caption = current?.text, !caption.isEmpty {
                 ScrollView {
-                    Text(caption).font(.callout).frame(maxWidth: .infinity, alignment: .leading)
+                    WallText(caption).font(.callout).frame(maxWidth: .infinity, alignment: .leading)
                 }.frame(maxHeight: 66).padding(.horizontal, 12)
             }
             if let photo = current, let target = photo.wallTarget {
@@ -487,6 +487,12 @@ private struct PhotoDiscussion: View {
     let target: WallTarget
     let onCount: (Int) -> Void
     @State private var draft = ""
+    @FocusState private var writingComment: Bool
+    @State private var showingAttachments = false
+    @State private var attachments = WallDraft()
+    @State private var delivery: PhotoCommentDelivery?
+    @State private var sending = false
+    @State private var verificationNote: String?
     @State private var items: [OVKWallPost] = []
     @State private var authors = WallAuthors()
     @State private var more = false
@@ -504,8 +510,8 @@ private struct PhotoDiscussion: View {
                     ForEach(items) { comment in
                         VStack(alignment: .leading, spacing: 5) {
                             WallAuthorButton(author: authors.author(comment), date: comment.date)
-                            if let text = comment.text { Text(text) }
-                            ForEach(comment.attachments ?? [], id: \.presentationID) { WallMediaView(attachment: $0) }
+                            if let text = comment.text { WallText(text) }
+                            WallMediaList(items: comment.attachments ?? [])
                         }
                     }
                     if busy { ProgressView() }
@@ -524,23 +530,40 @@ private struct PhotoDiscussion: View {
                 editor.padding()
                 #endif
             }
+            #if os(iOS)
+            .modifier(CommentAttachmentMenu(presented: $showingAttachments, draft: $attachments))
+            #endif
             .navigationTitle("Комментарии к фото")
-            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Готово") { dismiss() } } }
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Готово") { dismiss() }.disabled(sending) } }
             .task { await load(reset: true) }
         }
+        .interactiveDismissDisabled(sending)
     }
 
     private var editor: some View {
-        HStack {
-            TextField("Комментарий", text: $draft)
-                #if !os(watchOS)
-                .textFieldStyle(.roundedBorder)
-                #endif
-            Button { Task { await send() } } label: {
-                Image(systemName: "arrow.up.circle.fill").font(.title2)
-            }.buttonStyle(.plain).accessibilityLabel("Отправить")
-                .disabled(draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-        }.disabled(busy)
+        VStack(spacing: 6) {
+            if let note = verificationNote {
+                Text(note).font(.caption).foregroundStyle(Color.secondary)
+                if let pending = delivery {
+                    Button("Проверить и прикрепить снова") {
+                        Task {
+                            guard !busy, !sending else { return }
+                            sending = true
+                            await verify(pending)
+                            sending = false
+                        }
+                    }.disabled(busy || sending)
+                }
+                Button("Скрыть") {
+                    verificationNote = nil
+                    delivery = nil
+                }.disabled(sending)
+            }
+            CommentInput(draft: $draft, attachments: $attachments, showingAttachments: $showingAttachments,
+                         focus: $writingComment, loading: busy || delivery != nil, sending: sending) {
+                Task { await send() }
+            }
+        }
     }
 
     private func load(reset: Bool) async {
@@ -571,20 +594,65 @@ private struct PhotoDiscussion: View {
     }
 
     private func send() async {
-        let text = draft.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !busy, !text.isEmpty else { return }
-        busy = true
-        var form = target.ids
-        form["message"] = text
+        guard !busy, !sending, delivery == nil, let fields = attachments.fields(text: draft),
+              let user = session.currentUser?.id else { return }
+        let host = session.server
+        sending = true
+        defer { sending = false }
         do {
+            let form = target.commentForm(fields, replyingTo: nil)
             let result: OpenVKResponse<CreatedComment> = try await session.client.postMethod("Photos.createComment", form: form)
-            guard result.response?.accepted == true else { throw WallActionError.unconfirmed }
+            guard let created = result.response, created.accepted else { throw WallActionError.unconfirmed }
+            let files = attachments.items
             draft = ""
-            busy = false
-            await load(reset: true)
-        } catch {
-            busy = false
-            failure = WallError.describe(error)
+            attachments = WallDraft()
+            writingComment = false
+            verificationNote = nil
+            if !files.isEmpty, let id = created.id, id > 0 {
+                let sent = PhotoCommentDelivery(id: id, author: user, server: host, fields: fields, files: files)
+                delivery = sent
+                await verify(sent)
+            } else {
+                if !files.isEmpty { verificationNote = "Комментарий отправлен без подтверждения вложений. Сервер не вернул номер." }
+                await load(reset: true)
+            }
+        } catch { failure = WallError.describe(error) }
+    }
+
+    private func verify(_ sent: PhotoCommentDelivery) async {
+        verificationNote = "Комментарий создан. Не удалось подтвердить все вложения."
+        await load(reset: true)
+        guard failure == nil, !Task.isCancelled, session.currentUser?.id == sent.author,
+              session.server == sent.server else { return }
+        switch sent.status(in: items) {
+        case .verified: break
+        case .uncertain: return
+        case .missing:
+            // Некоторые версии Photos.createComment принимают attachments, но сохраняют
+            // лишь текст. Wall.editComment адресует тот же объект по ID без второго POST создания.
+            let address = target.comment(sent.id)
+            let form = sent.fields.merging(address.ids) { _, value in value }
+            do {
+                let result: OpenVKResponse<WallActionResult> = try await session.client.postMethod("Wall.editComment", form: form)
+                guard result.response?.confirms(address) == true else { throw WallActionError.unconfirmed }
+                await load(reset: true)
+                guard failure == nil else { return }
+                if sent.files.contains(where: { $0.kind == .video }), sent.status(in: items) != .verified {
+                    // Общий список комментариев некоторых серверов пропускает видео.
+                    let detail: OpenVKResponse<OVKList<OVKWallPost>> =
+                        try await session.client.method("Wall.getComment", query: address.ids)
+                    if let found = detail.response?.items?.first(where: { $0.id == sent.id && $0.fromId == sent.author }),
+                       let index = items.firstIndex(where: { $0.id == sent.id }), sent.status(in: [found]) == .verified {
+                        items[index].attachments = found.attachments
+                    }
+                }
+                guard sent.status(in: items) == .verified else { return }
+            } catch {
+                if showErrors { verificationNote = "Комментарий создан. Вложения не подтверждены. " + WallError.describe(error) }
+                return
+            }
         }
+        verificationNote = nil
+        delivery = nil
     }
 }

@@ -83,9 +83,7 @@ struct WatchAttachmentView: View {
     let attachment: OVKAttachment
 
     var body: some View {
-        if let photo = attachment.photo, photo.bestURL != nil {
-            WallPhotoButton(photo: photo)
-        } else if let audio = attachment.audio {
+        if let audio = attachment.audio {
             Button {
                 audioPlayer.toggle(audio)
             } label: {
@@ -123,7 +121,7 @@ struct WatchAttachmentView: View {
             WallDocumentView(document: document)
         } else if let link = attachment.link,
                   let value = link.url,
-                  let url = URL(string: value) {
+                  let url = WallLinks.webURL(URL(string: value)) {
             Link(link.title ?? value, destination: url)
                 .font(.caption)
         }

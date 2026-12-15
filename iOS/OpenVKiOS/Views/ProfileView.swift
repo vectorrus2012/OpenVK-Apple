@@ -208,12 +208,12 @@ struct UserProfileView: View {
         .fullScreenCover(isPresented: $viewingAvatar) {
             let url = person.avatarURL ?? user.avatarURL
             // Только точное совпадение адреса даёт право связать аватар с объектом фото.
-            let match = photos.first { photo in
+            let match = photos.firstIndex { photo in
                 guard let url, photo.ownerId == person.id else { return false }
                 let candidates = [photo.photo604, photo.photo807, photo.photo1280, photo.photo2560]
                 return candidates.contains(url.absoluteString) || photo.sizes?.contains { $0.url == url.absoluteString } == true
             }
-            PhotoViewer(photos: match.map { [$0] } ?? [], avatarURL: url)
+            PhotoViewer(photos: match == nil ? [] : photos, start: match ?? 0, avatarURL: url)
         }
         .sheet(item: $sheet) { content in sheetContent(content) }
         .task { if !hasLoaded { await reload() } }

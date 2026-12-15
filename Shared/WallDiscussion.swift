@@ -46,7 +46,7 @@ final class WallNavigation: ObservableObject {
     @Published var target: Target?
     // Строка с миниатюрой может исчезнуть при обновлении ленты. Храним
     // выбранное вложение на уровне списка до выхода из просмотрщика.
-    @Published var photo: OVKPhoto?
+    @Published var photo: WallGallery?
 }
 
 private struct WallNavigationModifier: ViewModifier {
@@ -82,13 +82,13 @@ private struct WallNavigationModifier: ViewModifier {
                 event.apply(to: &posts.wrappedValue, owner: owner)
             }
             #if os(iOS)
-            .fullScreenCover(item: $navigation.photo) { photo in PhotoViewer(photos: [photo]) }
+            .fullScreenCover(item: $navigation.photo) { gallery in PhotoViewer(photos: gallery.photos, start: gallery.start) }
             .background {
                 NavigationLink(isActive: presented) { destination } label: { EmptyView() }
                     .hidden().allowsHitTesting(false)
             }
             #else
-            .sheet(item: $navigation.photo) { photo in PhotoViewer(photos: [photo]) }
+            .sheet(item: $navigation.photo) { gallery in PhotoViewer(photos: gallery.photos, start: gallery.start) }
             .navigationDestination(isPresented: presented) { destination }
             #endif
     }
@@ -210,9 +210,7 @@ struct WallDiscussion: View {
     @State private var sending = false
     @State private var draft = ""
     @State private var attachments = WallDraft()
-    #if os(iOS)
     @State private var showingAttachments = false
-    #endif
     @State private var sentVideos: Set<Int> = []
     @State private var videos: [Int: [OVKAttachment]] = [:]
     private let pageSize = 25
@@ -242,8 +240,8 @@ struct WallDiscussion: View {
                             if let reply = item.replyToID, reply > 0 {
                                 quote(reply, userID: item.replyToUserID, reader: reader)
                             }
-                            if let text = item.text, !text.isEmpty { Text(text) }
-                            ForEach(item.attachments ?? [], id: \.presentationID) { WallMediaView(attachment: $0) }
+                            if let text = item.text, !text.isEmpty { WallText(text) }
+                            WallMediaList(items: item.attachments ?? [])
                             if !hasVideo(item) {
                                 ForEach(videos[item.id] ?? [], id: \.self) { WallMediaView(attachment: $0) }
                             }
@@ -364,34 +362,9 @@ struct WallDiscussion: View {
                     }.buttonStyle(.plain).accessibilityLabel("Отменить ответ")
                 }
             }
-            AttachmentTray(draft: $attachments)
-            HStack(spacing: 5) {
-                #if os(iOS)
-                Button {
-                    writingComment = false
-                    showingAttachments = true
-                } label: {
-                    Image(systemName: "plus").font(.title2).frame(width: 38, height: 44)
-                        .contentShape(Rectangle())
-                }
-                .accessibilityLabel("Прикрепить")
-                .disabled(attachments.remaining == 0)
-                TextField("Комментарий", text: $draft)
-                    .focused($writingComment).textFieldStyle(.roundedBorder)
-                #else
-                AttachmentPickerButton(draft: $attachments, compact: true)
-                TextField("Комментарий", text: $draft).focused($writingComment)
-                #endif
-                Button {
-                    Task { await send() }
-                } label: {
-                    if sending { ProgressView() }
-                    else { Image(systemName: "arrow.up.circle.fill").font(.title2) }
-                }
-                .buttonStyle(.plain)
-                .foregroundStyle(Color.accentColor)
-                .accessibilityLabel("Отправить комментарий")
-                .disabled(attachments.fields(text: draft) == nil || loading)
+            CommentInput(draft: $draft, attachments: $attachments, showingAttachments: $showingAttachments,
+                         focus: $writingComment, loading: loading, sending: sending) {
+                Task { await send() }
             }
         }.disabled(sending)
     }
@@ -469,5 +442,50 @@ struct WallDiscussion: View {
             attachments = WallDraft()
             await load(reset: true)
         } catch { session.errorText = WallError.describe(error) }
+    }
+}
+
+// Единая панель для комментариев под записями и фотографиями.
+struct CommentInput: View {
+    @Binding var draft: String
+    @Binding var attachments: WallDraft
+    @Binding var showingAttachments: Bool
+    var focus: FocusState<Bool>.Binding
+    let loading: Bool
+    let sending: Bool
+    let send: () -> Void
+
+    var body: some View {
+        VStack(spacing: 5) {
+            AttachmentTray(draft: $attachments)
+            HStack(spacing: 5) {
+                #if os(iOS)
+                Button {
+                    focus.wrappedValue = false
+                    showingAttachments = true
+                } label: {
+                    Image(systemName: "plus").font(.title2).frame(width: 38, height: 44)
+                        .contentShape(Rectangle())
+                }
+                .accessibilityLabel("Прикрепить")
+                .disabled(attachments.remaining == 0)
+                TextField("Комментарий", text: $draft)
+                    .focused(focus).textFieldStyle(.roundedBorder)
+                #else
+                AttachmentPickerButton(draft: $attachments, compact: true)
+                TextField("Комментарий", text: $draft).focused(focus)
+                #endif
+                Button {
+                    send()
+                } label: {
+                    if sending { ProgressView() }
+                    else { Image(systemName: "arrow.up.circle.fill").font(.title2) }
+                }
+                .buttonStyle(.plain)
+                .foregroundStyle(Color.accentColor)
+                .accessibilityLabel("Отправить комментарий")
+                .disabled(attachments.fields(text: draft) == nil || loading)
+            }
+        }.disabled(sending)
     }
 }

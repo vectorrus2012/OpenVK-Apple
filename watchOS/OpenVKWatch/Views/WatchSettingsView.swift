@@ -10,11 +10,16 @@ struct WatchSettingsView: View {
     @EnvironmentObject private var audioCache: WatchAudioCacheManager
     @ObservedObject private var phoneRelay = WatchPhoneRelay.shared
     @AppStorage("ovk.watch.showErrors") private var showErrors = true
+    @AppStorage("ovk.pinManagedGroups") private var pinManagedGroups = false
     @AppStorage("ovk.watch.directFallback") private var directFallback = true
     @State private var cacheMessage: String?
 
     var body: some View {
         List {
+            Section("Сообщества") {
+                Toggle("Закреплять группы, которыми я управляю", isOn: $pinManagedGroups)
+            }
+
             Section("Ошибки") {
                 Toggle("Показывать", isOn: $showErrors)
                     .onChange(of: showErrors) { _, value in

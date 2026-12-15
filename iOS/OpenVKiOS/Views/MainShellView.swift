@@ -145,7 +145,7 @@ struct MainShellView: View {
         switch section {
         case .feed: FeedView(composerShown: $isComposerPresented)
         case .messages: ConversationsView()
-        case .friends: PeopleView(mode: .friends)
+        case .friends: MyPeople { PeopleView(mode: .friends) }
         case .groups: GroupsView()
         case .audio: AudioLibraryView()
         case .videos: VideoLibraryView(isEditing: $isMediaEditing)

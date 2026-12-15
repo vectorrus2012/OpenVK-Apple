@@ -42,6 +42,7 @@ struct SettingsView: View {
 
     @AppStorage("ovk.theme") private var theme: String = "light"
     @AppStorage("ovk.showErrors") private var showErrors = true
+    @AppStorage("ovk.pinManagedGroups") private var pinManagedGroups = false
 
     @State private var pendingCacheTarget: CacheClearTarget?
     @State private var isClearConfirmationPresented = false
@@ -80,6 +81,10 @@ struct SettingsView: View {
                 Text(theme == "dark" ? "Включена тёмная тема." : "Включена светлая тема.")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
+            }
+
+            Section("Сообщества") {
+                Toggle("Закреплять группы, которыми я управляю", isOn: $pinManagedGroups)
             }
 
             Section("Сообщения об ошибках") {

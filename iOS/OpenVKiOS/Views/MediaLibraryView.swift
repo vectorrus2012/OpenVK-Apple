@@ -4,6 +4,7 @@
 
 import SwiftUI
 import AVKit
+import AVFoundation
 import WebKit
 import UIKit
 import PhotosUI
@@ -894,6 +895,8 @@ struct ExternalVideoWebView: UIViewRepresentable {
     func makeUIView(context: Context) -> WKWebView {
         let configuration = WKWebViewConfiguration()
         configuration.allowsInlineMediaPlayback = true
+        configuration.allowsPictureInPictureMediaPlayback = true
+        configuration.allowsAirPlayForMediaPlayback = true
         configuration.mediaTypesRequiringUserActionForPlayback = []
         return WKWebView(frame: .zero, configuration: configuration)
     }
@@ -905,63 +908,272 @@ struct ExternalVideoWebView: UIViewRepresentable {
     }
 }
 
-/// Обёртка над `VideoPlayer` с собственным слайдером перемотки.
+// Один AVPlayer и один видеослой для карточки, полного экрана и PiP.
+// Перенос слоя сохраняет позицию воспроизведения и выбранный аудиомаршрут.
+private final class VideoSurface: UIView {
+    weak var videoLayer: AVPlayerLayer?
+
+    func attach(_ layer: AVPlayerLayer) {
+        videoLayer = layer
+        if layer.superlayer !== self.layer { self.layer.addSublayer(layer) }
+        setNeedsLayout()
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        guard videoLayer?.superlayer === layer else { return }
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        videoLayer?.frame = bounds
+        CATransaction.commit()
+    }
+}
+
+private struct VideoCanvas: UIViewRepresentable {
+    let model: VideoPlayback
+    let fullscreen: Bool
+
+    func makeUIView(context: Context) -> VideoSurface {
+        let surface = VideoSurface()
+        if !fullscreen { model.inline = surface }
+        surface.attach(model.layer)
+        return surface
+    }
+
+    func updateUIView(_ surface: VideoSurface, context: Context) {}
+}
+
+private struct VideoRoutePicker: UIViewRepresentable {
+    func makeUIView(context: Context) -> AVRoutePickerView {
+        let picker = AVRoutePickerView()
+        picker.tintColor = .white
+        picker.activeTintColor = .systemBlue
+        picker.prioritizesVideoDevices = true
+        return picker
+    }
+    func updateUIView(_ view: AVRoutePickerView, context: Context) {}
+}
+
+@MainActor
+private final class VideoPlayback: NSObject, ObservableObject, @MainActor AVPictureInPictureControllerDelegate {
+    private let player: AVPlayer
+    let layer: AVPlayerLayer
+    weak var inline: VideoSurface?
+    private var pip: AVPictureInPictureController?
+    // Система может выгрузить строку ленты, пока поверх других приложений идёт видео.
+    private static var floating: VideoPlayback?
+    private static weak var current: VideoPlayback?
+    private var observations: [NSKeyValueObservation] = []
+    private var clock: Any?
+    @Published private(set) var playing = false
+    @Published private(set) var muted = false
+    @Published private(set) var possible = false
+    @Published private(set) var inPip = false
+    @Published private(set) var elapsed: Double = 0
+    @Published private(set) var duration: Double = 0
+    @Published var issue: String?
+
+    override init() {
+        player = AVPlayer()
+        layer = AVPlayerLayer(player: player)
+        super.init()
+        layer.videoGravity = .resizeAspect
+        player.volume = 1
+        player.isMuted = false
+        if AVPictureInPictureController.isPictureInPictureSupported(),
+           let pip = AVPictureInPictureController(playerLayer: layer) {
+            self.pip = pip
+            pip.delegate = self
+            observations.append(pip.observe(\.isPictureInPicturePossible, options: [.initial, .new]) { [weak self] value, _ in
+                Task { @MainActor in self?.possible = value.isPictureInPicturePossible }
+            })
+        }
+        observations.append(player.observe(\.timeControlStatus, options: [.new]) { [weak self] value, _ in
+            Task { @MainActor in self?.playing = value.timeControlStatus != .paused }
+        })
+        clock = player.addPeriodicTimeObserver(forInterval: CMTime(seconds: 0.4, preferredTimescale: 600),
+                                                queue: .main) { [weak self] time in
+            Task { @MainActor in
+                guard let self else { return }
+                let length = self.player.currentItem?.duration.seconds ?? 0
+                self.duration = length.isFinite ? max(length, 0) : 0
+                self.elapsed = time.seconds.isFinite ? max(time.seconds, 0) : 0
+            }
+        }
+    }
+
+    deinit {
+        if let clock { player.removeTimeObserver(clock) }
+    }
+
+    func load(_ url: URL) {
+        guard (player.currentItem?.asset as? AVURLAsset)?.url != url else { return }
+        player.pause()
+        elapsed = 0
+        duration = 0
+        let item = AVPlayerItem(url: url)
+        itemStatus = item.observe(\.status, options: [.new]) { [weak self] item, _ in
+            Task { @MainActor in
+                guard self?.player.currentItem === item, item.status == .failed else { return }
+                self?.issue = item.error?.localizedDescription ?? "Не удалось открыть видеозапись."
+            }
+        }
+        player.replaceCurrentItem(with: item)
+    }
+    private var itemStatus: NSKeyValueObservation?
+
+    func toggle(_ audio: AudioPlaybackManager) {
+        if player.timeControlStatus != .paused { player.pause(); return }
+        do {
+            // Активируем звук по команде пользователя. Прокрутка ленты не прерывает музыку.
+            let session = AVAudioSession.sharedInstance()
+            try session.setCategory(.playback, mode: .moviePlayback)
+            try session.setActive(true)
+        } catch {
+            issue = "Не удалось включить звук. " + error.localizedDescription
+            return
+        }
+        if audio.isPlaying { audio.togglePlayPause() }
+        if Self.current !== self { Self.current?.player.pause() }
+        Self.current = self
+        if duration > 0 && player.currentTime().seconds >= duration - 0.1 { seek(0) }
+        player.play()
+    }
+
+    func seek(_ seconds: Double) {
+        guard duration > 0 else { return }
+        player.seek(to: CMTime(seconds: min(duration, max(0, seconds)), preferredTimescale: 600))
+    }
+
+    func toggleSound() {
+        player.isMuted.toggle()
+        muted = player.isMuted
+    }
+
+    func togglePip() {
+        guard let pip else {
+            issue = "На этом устройстве режим «Картинка в картинке» недоступен."
+            return
+        }
+        if pip.isPictureInPictureActive { pip.stopPictureInPicture(); return }
+        guard pip.isPictureInPicturePossible else {
+            issue = "Запустите видео и дождитесь появления изображения. Если режим недоступен, проверьте настройки «Картинка в картинке» в iOS."
+            return
+        }
+        pip.startPictureInPicture()
+    }
+
+    func disappear() {
+        if !inPip { player.pause() }
+    }
+
+    func pictureInPictureControllerWillStartPictureInPicture(_ controller: AVPictureInPictureController) {
+        inPip = true
+        Self.floating = self
+    }
+
+    func pictureInPictureControllerDidStopPictureInPicture(_ controller: AVPictureInPictureController) {
+        inPip = false
+        if Self.floating === self { Self.floating = nil }
+        if (layer.superlayer?.delegate as? UIView)?.window == nil { player.pause() }
+    }
+
+    func pictureInPictureController(_ controller: AVPictureInPictureController,
+                                    failedToStartPictureInPictureWithError error: Error) {
+        pictureInPictureControllerDidStopPictureInPicture(controller)
+        issue = error.localizedDescription
+    }
+
+    func pictureInPictureController(_ controller: AVPictureInPictureController,
+                                    restoreUserInterfaceForPictureInPictureStopWithCompletionHandler completion: @escaping (Bool) -> Void) {
+        completion((layer.superlayer?.delegate as? UIView)?.window != nil)
+    }
+}
+
 struct SeekableVideoPlayerView: View {
     let url: URL
-    @State private var player: AVPlayer?
-    @State private var duration: Double = 0
-    @State private var currentTime: Double = 0
-    @State private var timeObserver: Any?
-    @State private var isDragging = false
-    @State private var draftValue: Double = 0
+    @StateObject private var model = VideoPlayback()
+    @State private var fullscreen = false
 
     var body: some View {
-        VStack(spacing: 6) {
-            VideoPlayer(player: player)
-                .onAppear { configurePlayerIfNeeded() }
-                .onDisappear { player?.pause() }
+        VideoPanel(model: model, fullscreen: $fullscreen, expanded: false)
+            .onAppear { model.load(url) }
+            .onChange(of: url) { model.load($0) }
+            .onDisappear { if !fullscreen { model.disappear() } }
+            .fullScreenCover(isPresented: $fullscreen, onDismiss: {
+                model.inline?.attach(model.layer)
+            }) {
+                VideoPanel(model: model, fullscreen: $fullscreen, expanded: true)
+                    .statusBarHidden(true)
+            }
+    }
+}
 
-            Slider(
-                value: Binding(
-                    get: { isDragging ? draftValue : currentTime },
-                    set: { value in draftValue = value; isDragging = true }
-                ),
-                in: 0...max(duration, 1),
-                onEditingChanged: { editing in
-                    if !editing {
-                        player?.seek(to: CMTime(seconds: draftValue, preferredTimescale: 600))
-                        currentTime = draftValue
-                        isDragging = false
-                    }
+private struct VideoPanel: View {
+    @EnvironmentObject private var audio: AudioPlaybackManager
+    @ObservedObject var model: VideoPlayback
+    @Binding var fullscreen: Bool
+    let expanded: Bool
+    @State private var scrub: Double?
+
+    var body: some View {
+        VStack(spacing: 0) {
+            ZStack {
+                VideoCanvas(model: model, fullscreen: expanded)
+                if model.inPip {
+                    Label("Картинка в картинке", systemImage: "pip")
+                        .padding(8).background(Color.black.opacity(0.8), in: Capsule())
+                } else if !model.playing {
+                    Image(systemName: "play.fill").font(.title)
+                        .padding(18).background(Color.black.opacity(0.65), in: Circle())
                 }
-            )
-            .padding(.horizontal, 8)
-
-            HStack { Text(formatTime(isDragging ? draftValue : currentTime)); Spacer(); Text(formatTime(duration)) }
-                .font(.caption2)
-                .foregroundStyle(.secondary)
-                .padding(.horizontal, 8)
-                .padding(.bottom, 6)
+            }
+            .contentShape(Rectangle())
+            .onTapGesture { if !model.inPip { model.toggle(audio) } }
+            .accessibilityHidden(true)
+            HStack(spacing: 8) {
+                Text(time(scrub ?? model.elapsed))
+                Slider(value: Binding(get: { min(scrub ?? model.elapsed, max(model.duration, 1)) },
+                                      set: { scrub = $0 }),
+                       in: 0...max(model.duration, 1), onEditingChanged: { active in
+                    if !active, let value = scrub { model.seek(value); scrub = nil }
+                }).disabled(model.duration <= 0).accessibilityLabel("Перемотка")
+                Text(time(model.duration))
+            }.font(.caption.monospacedDigit()).padding(.horizontal, 12)
+            HStack(spacing: 0) {
+                control(model.playing ? "pause.fill" : "play.fill", model.playing ? "Пауза" : "Воспроизвести видео") {
+                    model.toggle(audio)
+                }
+                control("gobackward.10", "Назад на 10 секунд") { model.seek(model.elapsed - 10) }
+                control("goforward.10", "Вперёд на 10 секунд") { model.seek(model.elapsed + 10) }
+                control(model.muted ? "speaker.slash.fill" : "speaker.wave.2.fill",
+                        model.muted ? "Включить звук" : "Выключить звук") { model.toggleSound() }
+                VideoRoutePicker().frame(maxWidth: .infinity).frame(height: 44).accessibilityLabel("AirPlay")
+                control(model.inPip ? "pip.exit" : "pip.enter", "Картинка в картинке") { model.togglePip() }
+                    .opacity(model.possible || model.inPip ? 1 : 0.55)
+                control(expanded ? "arrow.down.right.and.arrow.up.left" : "arrow.up.left.and.arrow.down.right",
+                        expanded ? "Выйти из полного экрана" : "На весь экран") { fullscreen = !expanded }
+            }.padding(.horizontal, 3).padding(.bottom, 4)
         }
-        .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 12))
+        .background(Color.black.ignoresSafeArea())
+        .foregroundStyle(.white)
+        .tint(.blue)
+        .alert("Видео", isPresented: Binding(get: { model.issue != nil && expanded == fullscreen },
+                                             set: { if !$0 { model.issue = nil } })) {
+            Button("OK") { model.issue = nil }
+        } message: { Text(model.issue ?? "") }
     }
 
-    private func configurePlayerIfNeeded() {
-        guard player == nil else { return }
-        let item = AVPlayerItem(url: url)
-        let newPlayer = AVPlayer(playerItem: item)
-        player = newPlayer
-        timeObserver = newPlayer.addPeriodicTimeObserver(forInterval: CMTime(seconds: 0.5, preferredTimescale: 600), queue: .main) { time in
-            currentTime = max(0, time.seconds.isFinite ? time.seconds : 0)
-            let itemDuration = newPlayer.currentItem?.duration.seconds ?? 0
-            if itemDuration.isFinite, itemDuration > 0 { duration = itemDuration }
-        }
+    private func control(_ icon: String, _ label: String, _ action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: icon).font(.system(size: 18, weight: .medium))
+                .frame(maxWidth: .infinity, minHeight: 44).contentShape(Rectangle())
+        }.buttonStyle(.plain).accessibilityLabel(label)
     }
 
-    private func formatTime(_ seconds: Double) -> String {
-        guard seconds.isFinite, seconds > 0 else { return "0:00" }
-        let value = Int(seconds.rounded())
-        return String(format: "%d:%02d", value / 60, value % 60)
+    private func time(_ value: Double) -> String {
+        let seconds = Int(value)
+        return String(format: "%d:%02d", seconds / 60, seconds % 60)
     }
 }
 

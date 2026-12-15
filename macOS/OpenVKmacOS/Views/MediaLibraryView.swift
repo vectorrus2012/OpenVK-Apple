@@ -899,63 +899,29 @@ struct ExternalVideoWebView: NSViewRepresentable {
     }
 }
 
-/// Обёртка над `VideoPlayer` с собственным слайдером перемотки.
-struct SeekableVideoPlayerView: View {
+/// AVPlayerView сохраняет системные элементы управления, включая полноэкранный режим и PiP.
+struct SeekableVideoPlayerView: NSViewRepresentable {
     let url: URL
-    @State private var player: AVPlayer?
-    @State private var duration: Double = 0
-    @State private var currentTime: Double = 0
-    @State private var timeObserver: Any?
-    @State private var isDragging = false
-    @State private var draftValue: Double = 0
 
-    var body: some View {
-        VStack(spacing: 6) {
-            VideoPlayer(player: player)
-                .onAppear { configurePlayerIfNeeded() }
-                .onDisappear { player?.pause() }
-
-            Slider(
-                value: Binding(
-                    get: { isDragging ? draftValue : currentTime },
-                    set: { value in draftValue = value; isDragging = true }
-                ),
-                in: 0...max(duration, 1),
-                onEditingChanged: { editing in
-                    if !editing {
-                        player?.seek(to: CMTime(seconds: draftValue, preferredTimescale: 600))
-                        currentTime = draftValue
-                        isDragging = false
-                    }
-                }
-            )
-            .padding(.horizontal, 8)
-
-            HStack { Text(formatTime(isDragging ? draftValue : currentTime)); Spacer(); Text(formatTime(duration)) }
-                .font(.caption2)
-                .foregroundStyle(.secondary)
-                .padding(.horizontal, 8)
-                .padding(.bottom, 6)
-        }
-        .background(Color(nsColor: .controlBackgroundColor), in: RoundedRectangle(cornerRadius: 12))
+    func makeNSView(context: Context) -> AVPlayerView {
+        let view = AVPlayerView()
+        view.controlsStyle = .floating
+        view.showsFullScreenToggleButton = true
+        view.allowsPictureInPicturePlayback = true
+        return view
     }
 
-    private func configurePlayerIfNeeded() {
-        guard player == nil else { return }
-        let item = AVPlayerItem(url: url)
-        let newPlayer = AVPlayer(playerItem: item)
-        player = newPlayer
-        timeObserver = newPlayer.addPeriodicTimeObserver(forInterval: CMTime(seconds: 0.5, preferredTimescale: 600), queue: .main) { time in
-            currentTime = max(0, time.seconds.isFinite ? time.seconds : 0)
-            let itemDuration = newPlayer.currentItem?.duration.seconds ?? 0
-            if itemDuration.isFinite, itemDuration > 0 { duration = itemDuration }
-        }
+    func updateNSView(_ view: AVPlayerView, context: Context) {
+        guard (view.player?.currentItem?.asset as? AVURLAsset)?.url != url else { return }
+        view.player?.pause()
+        view.player = AVPlayer(url: url)
+        view.player?.isMuted = false
+        view.player?.volume = 1
     }
 
-    private func formatTime(_ seconds: Double) -> String {
-        guard seconds.isFinite, seconds > 0 else { return "0:00" }
-        let value = Int(seconds.rounded())
-        return String(format: "%d:%02d", value / 60, value % 60)
+    static func dismantleNSView(_ view: AVPlayerView, coordinator: ()) {
+        view.player?.pause()
+        view.player = nil
     }
 }
 

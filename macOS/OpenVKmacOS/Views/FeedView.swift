@@ -123,16 +123,14 @@ struct AttachmentView: View {
     let attachment: OVKAttachment
 
     var body: some View {
-        if let photo = attachment.photo, photo.bestURL != nil {
-            WallPhotoButton(photo: photo)
-        } else if let audio = attachment.audio {
+        if let audio = attachment.audio {
             AudioAttachmentView(audio: audio)
         } else if let video = attachment.video {
             VideoAttachmentView(video: video)
         } else if let document = attachment.doc {
             WallDocumentView(document: document)
-        } else if let link = attachment.link {
-            Link(link.title ?? link.url ?? "Ссылка", destination: URL(string: link.url ?? "https://openvk.org")!)
+        } else if let link = attachment.link, let raw = link.url, let url = WallLinks.webURL(URL(string: raw)) {
+            Link(link.title ?? raw, destination: url).buttonStyle(.plain).foregroundStyle(Color.accentColor)
         }
     }
 }
